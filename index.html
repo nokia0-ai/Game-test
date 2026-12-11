@@ -1,0 +1,1048 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>COIN RUSH 1.8 – PREMIUM EDITION</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d20;color:white;font-family:Arial;overflow:hidden}
+button,select{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer;background:#ffca28;color:#20202a}
+button:active{transform:scale(.96)}
+#game{display:block;width:100vw;height:100dvh;touch-action:none}
+.hidden{display:none!important}
+.panel{position:absolute;inset:0;background:#080d20ed;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;z-index:10}
+.card{background:linear-gradient(145deg,#192342,#10182e);border:1px solid #53648c;border-radius:23px;padding:20px;width:min(490px,100%);text-align:center;max-height:94dvh;overflow:auto;box-shadow:0 15px 65px #0009}
+h1{font-size:40px;color:#ffca28;margin:5px}
+h2{margin:8px 0;color:#ffe4a0}
+.sub{color:#bdc8e4}
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:3}
+#hud>*{pointer-events:auto}
+#coins,#planetHud{background:#10152bdd;padding:10px 12px;border-radius:12px;font-weight:bold}
+#shopButton{background:linear-gradient(120deg,#a878ff,#6a48c9);color:white}
+#controls{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none;z-index:3}
+#controls button{pointer-events:auto;width:105px;height:65px;touch-action:none}
+#jump{background:#ffca28}
+#interact{background:#63e6be}
+#message{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#10152ddd;padding:10px 16px;border-radius:12px;display:none;z-index:5;max-width:92vw;text-align:center}
+.menuButtons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.smallButton{font-size:13px;padding:10px 13px;background:#36476d;color:white}
+.crates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.crate{background:linear-gradient(145deg,#29375d,#171f3b);border:1px solid #7185ad;border-radius:15px;padding:12px}
+.crateIcon{font-size:42px}
+.crate button{width:100%;margin-top:8px}
+#inventoryItems{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.item{background:#263453;border:1px solid #485b83;border-radius:14px;padding:12px;min-width:0}
+.item button{width:100%;margin-top:8px;font-size:12px}
+.rarity{font-size:11px;font-weight:bold;letter-spacing:1px}
+.common{color:#c7cbd4}.rare{color:#45caff}.epic{color:#c17aff}
+.legendary{color:#ffca28}.mythic{color:#ff72d2}.divine{color:#fff3a6}
+#rewardIcon{font-size:75px;margin:15px}
+#rewardName{font-size:24px}
+.streakDays{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+.streakDay{background:#263b60;border:1px solid #7185ad;border-radius:12px;padding:9px 3px;font-size:12px}
+.streakDay.claimed{background:#245c4c;border-color:#65e6a8}
+.streakDay.current{background:#7a4d19;border-color:#ffcf65}
+.streakDay b{display:block;font-size:18px;margin-bottom:5px}
+.christmasCard{background:linear-gradient(145deg,#173e38,#762e3c 75%,#9b6828);border:2px solid #e6c77a}
+.christmasCard h2{color:#ffe7a3}
+#santaDrop{position:absolute;top:-110px;left:50%;transform:translateX(-50%);font-size:68px;z-index:30;pointer-events:none;opacity:0}
+#santaDrop.show{animation:santaDrop 1.8s ease-in forwards}
+@keyframes santaDrop{0%{top:-110px;opacity:0}20%{opacity:1}65%{top:35%;transform:translateX(-50%) scale(1.15)}100%{top:42%;opacity:0}}
+#shop .card{width:min(650px,100%);background:linear-gradient(145deg,#182346,#10152b 65%,#30204c);border:1px solid #b89aff;box-shadow:0 0 35px #8e61ff30}
+.shopTitle{font-size:30px;background:linear-gradient(90deg,#fff1ad,#bd91ff,#fff1ad);background-clip:text;color:transparent}
+.shopTabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.shopTabs button{background:#293557;color:#dce4ff;padding:10px 13px}
+.shopTabs button.active{background:linear-gradient(100deg,#a77aff,#6650ce);color:white;box-shadow:0 0 18px #956cff66}
+.shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.shopCard{position:relative;background:linear-gradient(145deg,#2c3b64,#18213e);border:1px solid #53658c;border-radius:16px;padding:12px;overflow:hidden}
+.shopCard.selected{border:2px solid #ffe18a;box-shadow:0 0 18px #ffdb7b55}
+.shopIcon{font-size:43px;min-height:54px;display:flex;align-items:center;justify-content:center;text-shadow:0 0 20px #fff5}
+.shopCard button{width:100%;margin-top:7px;font-size:12px;padding:10px}
+.shopPrice{color:#ffe18a;font-weight:bold}
+.previewBox{background:radial-gradient(circle,#55417e,#151d39 70%);border:1px solid #8066b6;border-radius:16px;padding:14px;margin:10px 0}
+#previewIcon{font-size:65px;filter:drop-shadow(0 0 15px #fff8);animation:previewFloat 2s infinite}
+@keyframes previewFloat{50%{transform:translateY(-7px) scale(1.06)}}
+.offer{background:linear-gradient(110deg,#3b285d,#203d60);border:1px solid #c59aff;border-radius:14px;padding:12px;margin:10px 0}
+.offer strong{color:#ffe6a0}
+#shopSort{background:#293557;color:white;border:1px solid #7185ad}
+#purchaseFlash{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#080d20c9;pointer-events:none}
+#purchaseFlash.show{display:flex;animation:flashIn .8s ease}
+.purchaseCard{background:linear-gradient(145deg,#3c3264,#111b35);border:2px solid #ffe28c;border-radius:25px;padding:30px;text-align:center;width:min(340px,90vw);box-shadow:0 0 60px #a77aff88;animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+.purchaseCard div:first-child{font-size:85px}
+@keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes flashIn{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
+#updateIntro{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,#1f5b43e0,#07121cf5 68%);backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:.4s}
+#updateIntro.show{opacity:1;visibility:visible}
+#updateIntroCard{width:min(430px,94vw);padding:28px 22px 24px;text-align:center;border:3px solid #e8d18c;border-radius:26px;background:linear-gradient(145deg,#14543d,#1d6848 34%,#8d2638 76%,#a66a2c);box-shadow:0 0 55px #e8c86b66;transform:translateY(25px) scale(.78);transition:.65s}
+#updateIntro.show #updateIntroCard{transform:translateY(0) scale(1)}
+#updateIntroIcon{font-size:58px;animation:previewFloat 2s infinite}
+#updateIntroKicker{color:#ffe7a3;font-size:12px;font-weight:bold;letter-spacing:3px}
+#updateIntroTitle{color:#fff0bd;font-size:34px}
+#updateIntroDescription{color:#fff8e9;line-height:1.55}
+#updateIntroButton{width:100%;background:#ffdf8a;color:#71312b}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+<span id="coins">🪙 0</span>
+<span id="planetHud">🌍 ERDE · 0 / 500 m</span>
+<button id="shopButton">💎 SHOP</button>
+</div>
+
+<div id="controls" class="hidden">
+<button id="interact">E</button>
+<button id="jump">SPRINGEN ↑</button>
+</div>
+
+<div id="message"></div>
+
+<div id="menu" class="panel">
+<div class="card">
+<h1>COIN RUSH</h1>
+<p class="sub">RUN • JUMP • COLLECT</p>
+<p>Renne so weit du kannst und sammle Coins!</p>
+<button id="start" style="width:100%;font-size:21px">SPIELEN</button>
+<div class="menuButtons">
+<button id="menuShop" class="smallButton">💎 PREMIUM SHOP</button>
+<button id="menuInventory" class="smallButton">🎒 INVENTAR</button>
+<button id="streakOpen" class="smallButton">🎄 5-TAGE-STREAK</button>
+</div>
+<p class="sub">Version 1.8 · PREMIUM EDITION</p>
+<p id="menuCoins">🪙 0 Coins</p>
+<p id="menuBest" class="sub">Bestleistung: 0 m</p>
+<p id="updateStatus" class="sub">Alle Updates verfügbar!</p>
+</div>
+</div>
+
+<div id="streakPanel" class="panel hidden">
+<div class="card christmasCard">
+<h2>🎄 WEIHNACHTS-STREAK 🎅</h2>
+<p id="streakInfo">Sammle fünf Tage hintereinander Geschenke!</p>
+<div id="streakDays" class="streakDays"></div>
+<p id="streakRewardText" class="sub"></p>
+<button id="claimStreak" style="width:100%">GESCHENK ABHOLEN 🎁</button>
+<button id="closeStreak" class="smallButton" style="width:100%;margin-top:8px">ZURÜCK</button>
+</div>
+</div>
+
+<div id="santaDrop">🎅🎁</div>
+
+<div id="shop" class="panel hidden">
+<div class="card">
+<h2 class="shopTitle">💎 PREMIUM SHOP</h2>
+<p>Deine Coins: <b id="shopCoins">0</b> 🪙</p>
+<div class="shopTabs">
+<button class="active" data-tab="crates">📦 Kisten</button>
+<button data-tab="items">✨ Gegenstände</button>
+<button data-tab="offers">🎁 Tagesangebote</button>
+</div>
+<div id="shopCrates">
+<div class="crates">
+<div class="crate"><div class="crateIcon">🎁</div><h3>SKIN-KISTE</h3><p>Ein zufälliger Skin!</p><b>100 Coins</b><button id="skinCrate">ÖFFNEN</button></div>
+<div class="crate"><div class="crateIcon">✨</div><h3>AURA-KISTE</h3><p>Eine zufällige Aura!</p><b>150 Coins</b><button id="auraCrate">ÖFFNEN</button></div>
+<div class="crate"><div class="crateIcon">🎒</div><h3>EXTRA-KISTE</h3><p>Besondere Gegenstände</p><b>125 Coins</b><button id="accessoryCrate">ÖFFNEN</button></div>
+</div>
+</div>
+<div id="shopItems" class="hidden">
+<div class="previewBox">
+<div id="previewIcon">👤</div><h3 id="previewName">Standard</h3>
+<p id="previewRarity" class="rarity common">GEWÖHNLICH</p>
+<p id="previewDescription" class="sub">Wähle einen Gegenstand.</p>
+<p id="previewAbility"></p><button id="previewEquip">AUSRÜSTEN</button>
+</div>
+<label for="shopSort">Sortieren: </label>
+<select id="shopSort">
+<option value="all">Alle Seltenheiten</option><option value="common">Gewöhnlich</option><option value="rare">Selten</option><option value="epic">Episch</option><option value="legendary">Legendär</option><option value="mythic">Mythisch</option><option value="divine">Göttlich</option>
+</select>
+<div id="shopGrid" class="shopGrid"></div>
+</div>
+<div id="shopOffers" class="hidden">
+<p class="sub">Jeden Tag neue Angebote. Der Wechsel erfolgt automatisch.</p>
+<p id="offerDate" class="sub"></p><div id="offersList"></div>
+</div>
+<button id="closeShop" class="smallButton" style="width:100%;margin-top:12px">ZURÜCK</button>
+</div>
+</div>
+
+<div id="purchaseFlash"><div class="purchaseCard"><div id="purchaseIcon">🎁</div><h2 id="purchaseTitle">KAUF ERFOLGREICH!</h2><p id="purchaseText">Gegenstand erhalten!</p></div></div>
+
+<div id="reward" class="panel hidden">
+<div class="card"><p class="sub">KISTE GEÖFFNET!</p><div id="rewardIcon">🎁</div><div id="rewardRarity" class="rarity legendary">LEGENDÄR</div><h2 id="rewardName">Neue Belohnung</h2><p id="rewardDescription">Du hast etwas erhalten!</p><button id="rewardClose" style="width:100%">WEITER</button></div>
+</div>
+
+<div id="inventory" class="panel hidden">
+<div class="card"><h2>🎒 INVENTAR</h2><p class="sub">Deine freigeschalteten Gegenstände</p><div id="inventoryItems"></div><button id="closeInventory">ZURÜCK</button></div>
+</div>
+
+<div id="transition" class="panel hidden">
+<div class="card"><div style="font-size:64px">🚀</div><h1 id="transitionTitle">MOND</h1><p id="transitionSub">Planet wird erreicht ...</p></div>
+</div>
+
+<div id="gameover" class="panel hidden">
+<div class="card"><h1 id="gameoverTitle">GAME OVER</h1><h2 id="finalScore">0 m</h2><p id="finalCoins">0 Coins gesammelt</p><button id="restart" style="width:100%">NOCH EINMAL</button><br><br><button id="backMenu">HAUPTMENÜ</button></div>
+</div>
+
+<div id="updateIntro" role="dialog" aria-modal="true">
+<div id="updateIntroCard">
+<div id="updateIntroIcon">🎄❄️🎅</div>
+<div id="updateIntroKicker">COIN RUSH · PREMIUM EDITION</div>
+<h1 id="updateIntroTitle">UPDATE 1.8</h1>
+<p id="updateIntroDescription">Der Premium-Shop ist da!</p>
+<div id="updateIntroCount">💎 NEUER SHOP · NEUE GRAFIK</div>
+<button id="updateIntroButton" onclick="closeUpdateIntro()">LOS GEHT'S</button>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$("game"),ctx=canvas.getContext("2d");
+let W=0,H=0,ground=0;
+
+function resize(){
+const dpr=Math.min(devicePixelRatio||1,2);
+W=innerWidth;H=innerHeight;
+canvas.width=W*dpr;canvas.height=H*dpr;
+canvas.style.width=W+"px";canvas.style.height=H+"px";
+ctx.setTransform(dpr,0,0,dpr,0,0);
+ground=H*.78;
+}
+addEventListener("resize",resize);resize();
+
+let saved={};
+try{saved=JSON.parse(localStorage.getItem("coinRushSave")||"{}")||{};}catch(e){}
+
+let coins=saved.coins||0;
+let highscore=saved.highscore||0;
+let unlockedPlanet=saved.unlockedPlanet||0;
+let ownedSkins=saved.ownedSkins||["default"];
+let ownedAuras=saved.ownedAuras||["none"];
+let ownedAccessories=saved.ownedAccessories||[];
+let skin=saved.skin||"default";
+let aura=saved.aura||"none";
+let accessory=saved.accessory||"none";
+let streakDay=saved.streakDay||0;
+let lastStreakDate=saved.lastStreakDate||"";
+let planetIndex=0,transitionTimer=null;
+let state="menu",player=null,worldX=0,speed=5;
+let objects=[],platforms=[],particles=[],nearObject=null;
+let runCoins=0,lastTime=0,messageTimer=0;
+let santaInvuln=0,phoenixShieldUsed=false;
+let chronosAirJumpUsed=false,toxicShieldUsed=false;
+let cyberBoostTimer=0,cyberBoostCooldown=0;
+let selectedPreview=null;
+
+function save(){
+try{localStorage.setItem("coinRushSave",JSON.stringify({coins,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate}));}catch(e){}
+}
+
+const rarityNames={common:"GEWÖHNLICH",rare:"SELTEN",epic:"EPISCH",legendary:"LEGENDÄR",mythic:"MYTHISCH",divine:"GÖTTLICH"};
+const rarityColors={common:"#c7cbd4",rare:"#45caff",epic:"#c17aff",legendary:"#ffca28",mythic:"#ff72d2",divine:"#fff3a6"};
+const rarityOrder={common:0,rare:1,epic:2,legendary:3,mythic:4,divine:5};
+
+const skins=[
+{id:"default",name:"Standard",icon:"👤",color:"#ffca28",rarity:"common"},
+{id:"blue",name:"Ocean",icon:"🌊",color:"#45caff",rarity:"common"},
+{id:"red",name:"Flame",icon:"🔥",color:"#ff5757",rarity:"rare"},
+{id:"green",name:"Nature",icon:"🌿",color:"#55e68a",rarity:"rare"},
+{id:"purple",name:"Shadow",icon:"🌑",color:"#bb78ff",rarity:"epic"},
+{id:"gold",name:"Gold",icon:"👑",color:"#ffe45e",rarity:"legendary"},
+{id:"ice",name:"Ice King",icon:"❄️",color:"#a9f4ff",rarity:"epic"},
+{id:"cosmic",name:"Cosmic",icon:"🌌",color:"#a26bff",rarity:"legendary"},
+{id:"lava",name:"Magma",icon:"🌋",color:"#ff642e",rarity:"legendary"},
+{id:"crystal",name:"Crystal",icon:"💎",color:"#8df4ff",rarity:"legendary"},
+{id:"phantom",name:"Phantom",icon:"👻",color:"#c8b7ff",rarity:"mythic"},
+{id:"darkmatter",name:"Dark Matter",icon:"🕳️",color:"#8c63d9",rarity:"mythic"},
+{id:"celestial",name:"Celestial",icon:"🌠",color:"#fff0a8",rarity:"divine"},
+{id:"starlord",name:"Star Lord",icon:"⭐",color:"#f5f2ff",rarity:"divine"},
+{id:"santa",name:"Weihnachtsmann",icon:"🎅",color:"#e94343",rarity:"legendary"},
+{id:"cyber",name:"Cyber Ninja",icon:"🥷",color:"#49ffe0",rarity:"mythic"},
+{id:"toxic",name:"Toxic Beast",icon:"☢️",color:"#a6ff4d",rarity:"legendary"}
+];
+
+const auras=[
+{id:"none",name:"Keine Aura",icon:"○",rarity:"common"},
+{id:"blue",name:"Energy",icon:"💠",rarity:"common"},
+{id:"pink",name:"Pink Dreams",icon:"💗",rarity:"rare"},
+{id:"fire",name:"Inferno",icon:"🔥",rarity:"rare"},
+{id:"electric",name:"Thunder",icon:"⚡",rarity:"epic"},
+{id:"galaxy",name:"Galaxy",icon:"🌌",rarity:"epic"},
+{id:"gold",name:"Golden Spirit",icon:"✨",rarity:"legendary"},
+{id:"rainbow",name:"Rainbow",icon:"🌈",rarity:"legendary"},
+{id:"phoenix",name:"Phoenix",icon:"🔥",rarity:"legendary",ability:"Phönix-Schild: Fängt dich einmal pro Planet vor einem Treffer oder Sturz ab."},
+{id:"void",name:"Void King",icon:"🕳️",rarity:"mythic",ability:"Münz-Magnet: Zieht Coins aus großer Entfernung an. Jeder Coin zählt doppelt."},
+{id:"chronos",name:"Chronos",icon:"⏳",rarity:"divine",ability:"Zeit-Sprung: Ein zusätzlicher Sprung in der Luft."},
+{id:"christmas",name:"Weihnachtsaura",icon:"❄️",rarity:"divine",ability:"Weihnachtswunder: 75 % Chance auf ein neues Leben."},
+{id:"coinAura",name:"Münzen-Aura",icon:"🪙",rarity:"divine",ability:"Jeder Coin zählt achtmal."},
+{id:"frost",name:"Frostwächter",icon:"🧊",rarity:"mythic",ability:"Eis-Schild: Wehrt einmal pro Planet einen Treffer ab."},
+{id:"magnet",name:"Magnetar",icon:"🧲",rarity:"divine",ability:"Magnetfeld: Zieht Coins an und verdoppelt ihren Wert."},
+{id:"cometAura",name:"Kometen-Aura",icon:"☄️",rarity:"mythic",ability:"Coins zählen dreifach."},
+{id:"storm",name:"Sturm-Aura",icon:"🌩️",rarity:"divine",ability:"Ein zusätzlicher Sprung in der Luft."},
+{id:"aurora",name:"Polarlicht",icon:"🌌",rarity:"legendary"},
+{id:"stardust",name:"Sternennebel",icon:"🌟",rarity:"mythic"}
+];
+
+const accessories=[
+{id:"santaHat",name:"Weihnachtsmütze",icon:"🎅",rarity:"legendary",description:"Verdoppelt alle eingesammelten Coins."},
+{id:"starpack",name:"Sternenrucksack",icon:"🎒",rarity:"epic",description:"Ein leuchtender Rucksack für deine Reise."},
+{id:"comet",name:"Kometenanhänger",icon:"☄️",rarity:"legendary",description:"Ein seltener Anhänger aus dem Weltraum."}
+];
+
+const planets=[
+{id:"earth",name:"ERDE",end:500,gravity:.65,jump:-14.5,skyTop:"#172b54",skyBottom:"#517ca5",ground:"#28684b",grass:"#58d68d",emoji:"🌍"},
+{id:"moon",name:"MOND",end:250,gravity:.23,jump:-10.5,skyTop:"#101426",skyBottom:"#343b59",ground:"#666b7b",grass:"#aeb5c7",emoji:"🌕"},
+{id:"mars",name:"MARS",end:400,gravity:.52,jump:-13,skyTop:"#542b35",skyBottom:"#bd7054",ground:"#8c4937",grass:"#d58a60",emoji:"🔴"},
+{id:"saturn",name:"SATURN",end:600,gravity:.42,jump:-12.5,skyTop:"#29213d",skyBottom:"#92705b",ground:"#786047",grass:"#d5b17b",emoji:"🪐"},
+{id:"neptune",name:"NEPTUN",end:350,gravity:.34,jump:-11.5,skyTop:"#071b49",skyBottom:"#176a9b",ground:"#164d76",grass:"#48b9d1",emoji:"🔵"},
+{id:"venus",name:"VENUS",end:450,gravity:.58,jump:-13.5,skyTop:"#633c28",skyBottom:"#d89b55",ground:"#9b633e",grass:"#f0c27b",emoji:"🟠"},
+{id:"uranus",name:"URANUS",end:550,gravity:.28,jump:-11,skyTop:"#123d55",skyBottom:"#58b8c5",ground:"#276b78",grass:"#8be8e2",emoji:"🪐"}
+];
+
+function currentPlanet(){return planets[planetIndex];}
+function getColor(id){return skins.find(x=>x.id===id)?.color||"#ffca28";}
+
+function updateHUD(){
+$("coins").textContent="🪙 "+Math.floor(coins);
+$("planetHud").textContent=currentPlanet().emoji+" "+currentPlanet().name+" · "+Math.min(currentPlanet().end,Math.floor(worldX/10))+" / "+currentPlanet().end+" m";
+$("menuCoins").textContent="🪙 "+Math.floor(coins)+" Coins";
+$("menuBest").textContent="Bestleistung: "+highscore+" m";
+$("shopCoins").textContent=Math.floor(coins);
+$("interact").textContent=currentPlanet().id==="moon"?"E · ↓":"E";
+}
+
+function showMessage(t){
+$("message").textContent=t;$("message").style.display="block";messageTimer=1.5;
+}
+
+function generateWorld(){
+objects=[];platforms=[];particles=[];nearObject=null;
+platforms.push({x:0,w:15000});
+let x=1500;
+while(x<15000){let gap=Math.random()<.25?120+Math.random()*100:0;let width=300+Math.random()*500;x+=gap;platforms.push({x,w:width});x+=width;}
+for(let x=350;x<15000;x+=180+Math.random()*170){
+const r=Math.random();
+if(r<.55)objects.push({type:"coin",x,y:ground-90-Math.random()*100,used:false});
+else if(r<.83)objects.push({type:"obstacle",x,y:ground-38,w:35,h:38,used:false});
+else objects.push({type:"box",x,y:ground-48,w:42,h:48,used:false});
+}
+}
+
+function startGame(){
+if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=null;}
+planetIndex=0;phoenixShieldUsed=false;chronosAirJumpUsed=false;toxicShieldUsed=false;santaInvuln=0;cyberBoostTimer=0;cyberBoostCooldown=0;
+state="playing";worldX=0;speed=5;runCoins=0;
+player={x:120,y:ground-55,w:36,h:55,vy:0,onGround:true};
+generateWorld();
+["menu","gameover","transition"].forEach(id=>$(id).classList.add("hidden"));
+$("hud").classList.remove("hidden");$("controls").classList.remove("hidden");updateHUD();
+}
+
+function beginNextPlanet(){
+if(planetIndex>=planets.length-1){finishJourney();return;}
+planetIndex++;phoenixShieldUsed=false;chronosAirJumpUsed=false;toxicShieldUsed=false;
+worldX=0;speed=5;player.y=ground-player.h;player.vy=0;player.onGround=true;generateWorld();
+$("transitionTitle").textContent=currentPlanet().emoji+" "+currentPlanet().name;
+$("transitionSub").textContent="Willkommen! Ziel: "+currentPlanet().end+" m";
+$("transition").classList.remove("hidden");updateHUD();
+transitionTimer=setTimeout(()=>{transitionTimer=null;$("transition").classList.add("hidden");state="playing";},1800);
+state="transition";
+}
+
+function finishJourney(){
+state="over";highscore=Math.max(highscore,Math.floor(worldX/10));save();
+$("hud").classList.add("hidden");$("controls").classList.add("hidden");
+$("gameoverTitle").textContent="WELTRAUMREISE GESCHAFFT!";
+$("finalScore").textContent="Alle 7 Planeten erreicht!";
+$("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover").classList.remove("hidden");
+}
+
+function jump(){
+if(state!=="playing"||!player)return;
+if(player.onGround){player.vy=currentPlanet().jump;player.onGround=false;chronosAirJumpUsed=false;return;}
+if((aura==="chronos"||aura==="storm")&&!chronosAirJumpUsed){player.vy=currentPlanet().jump*.88;player.onGround=false;chronosAirJumpUsed=true;burst(player.x+18,player.y+25,"#fff0a8");showMessage("EXTRA-SPRUNG!");}
+}
+
+function interact(){
+if(state!=="playing"||!player)return;
+if(currentPlanet().id==="moon"){player.vy=Math.min(player.vy+8,15);player.onGround=false;burst(player.x+18,player.y+player.h,"#aeb5c7");showMessage("SCHUB NACH UNTEN!");}
+if(nearObject&&nearObject.type==="box"&&!nearObject.used){nearObject.used=true;coins+=25;runCoins+=25;save();updateHUD();showMessage("BONUS! +25 Coins");burst(player.x,player.y,"#ffca28");}
+}
+
+function trySantaRevive(){
+if(aura!=="christmas"||Math.random()>.75)return false;
+state="playing";player.y=ground-player.h;player.vy=-8;player.onGround=false;santaInvuln=1.8;
+$("santaDrop").classList.remove("show");void $("santaDrop").offsetWidth;$("santaDrop").classList.add("show");
+burst(player.x+18,player.y,"#fff0d0");showMessage("🎅 DER WEIHNACHTSMANN SCHENKT DIR EIN NEUES LEBEN!");return true;
+}
+
+function absorbHit(){
+if((aura==="phoenix"||aura==="frost")&&!phoenixShieldUsed){
+phoenixShieldUsed=true;player.y=ground-player.h;player.vy=-9;player.onGround=false;
+burst(player.x+18,player.y+25,"#ff8b38");showMessage(aura==="frost"?"EIS-SCHILD!":"PHÖNIX-SCHILD!");return true;
+}
+return false;
+}
+
+function gameOver(){
+state="over";highscore=Math.max(highscore,Math.floor(worldX/10));save();
+$("hud").classList.add("hidden");$("controls").classList.add("hidden");
+$("gameoverTitle").textContent="GAME OVER";
+$("finalScore").textContent=currentPlanet().name+" · "+Math.floor(worldX/10)+" Meter";
+$("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover").classList.remove("hidden");
+}
+
+function burst(x,y,color){
+for(let i=0;i<18;i++)particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life:1,color,size:2+Math.random()*5});
+}
+
+function auraColor(){
+const colors={blue:"#45caff",pink:"#ff65d8",fire:"#ff7b32",electric:"#a8eaff",galaxy:"#a26bff",gold:"#ffe45e",rainbow:`hsl(${Date.now()/8%360},100%,60%)`,phoenix:"#ff6a2a",void:"#985bff",chronos:"#fff0a8",frost:"#a9f4ff",magnet:"#ff6b8a",cometAura:"#ff9b45",storm:"#b6d8ff",aurora:"#55ffb4",stardust:"#fff0a8",christmas:"#e94343",coinAura:"#ffcf35"};
+return colors[aura]||"#45caff";
+}
+
+function auraParticle(){
+if(!player||aura==="none")return;
+particles.push({x:player.x+Math.random()*player.w,y:player.y+Math.random()*player.h,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:.8,color:auraColor(),size:2+Math.random()*4});
+}
+
+function update(dt){
+if(state!=="playing"||!player)return;
+const f=dt*60,planet=currentPlanet();
+speed=Math.min(5+worldX/12000,10);
+if(accessory==="starpack")speed*=1.1;
+if(skin==="cyber"){
+cyberBoostCooldown-=dt;
+if(cyberBoostCooldown<=0&&cyberBoostTimer<=0){cyberBoostTimer=2.4;cyberBoostCooldown=12;showMessage("CYBER-BOOST!");burst(player.x+18,player.y+20,"#49ffe0");}
+}
+if(cyberBoostTimer>0){speed*=1.45;cyberBoostTimer-=dt;}
+santaInvuln=Math.max(0,santaInvuln-dt);worldX+=speed*f;
+const oldBottom=player.y+player.h;
+player.vy+=planet.gravity*f;player.y+=player.vy*f;
+let standing=false;
+for(const p of platforms){
+const sx=p.x-worldX+player.x;
+if(sx<player.x+player.w&&sx+p.w>player.x){
+if(player.vy>=0&&oldBottom<=ground+2&&player.y+player.h>=ground){player.y=ground-player.h;player.vy=0;standing=true;}
+}
+}
+player.onGround=standing;if(player.onGround)chronosAirJumpUsed=false;
+if(player.y>H+100){if(absorbHit())return;if(trySantaRevive())return;gameOver();return;}
+nearObject=null;
+for(const o of objects){
+if(o.used)continue;
+const sx=o.x-worldX+player.x;
+if(o.type==="coin"){
+const hasMagnet=aura==="void"||aura==="magnet";
+const magnetRange=hasMagnet?220:28;
+if(hasMagnet&&sx>player.x&&Math.abs(sx-player.x)<magnetRange&&Math.abs(o.y-player.y-25)<115){o.x-=Math.min(18,Math.max(0,Math.abs(sx-player.x)-25)*.18);}
+if(Math.abs(sx-player.x)<(hasMagnet?34:28)&&Math.abs(o.y-player.y-25)<65){
+o.used=true;let multiplier=aura==="coinAura"?8:aura==="cometAura"?3:(hasMagnet?2:1);
+if(accessory==="santaHat")multiplier*=2;if(accessory==="comet")multiplier*=1.1;
+coins+=multiplier;runCoins+=multiplier;burst(player.x+15,player.y+20,"#ffca28");
+if(hasMagnet)showMessage("MAGNETFELD! +"+multiplier+" COINS");save();
+}
+}
+if(o.type==="obstacle"&&sx<player.x+player.w&&sx+o.w>player.x&&player.y+player.h>o.y+8&&player.y<o.y+o.h){
+if(santaInvuln>0){o.used=true;continue;}
+if(skin==="toxic"&&!toxicShieldUsed){toxicShieldUsed=true;o.used=true;showMessage("TOXIC-SCHUTZ!");burst(player.x,player.y,"#a6ff4d");continue;}
+if(absorbHit()){o.used=true;continue;}if(trySantaRevive()){o.used=true;continue;}gameOver();return;
+}
+if(o.type==="box"&&Math.abs(sx-player.x)<75)nearObject=o;
+}
+objects=objects.filter(o=>o.x-worldX>-200&&!o.used);
+auraParticle();
+particles.forEach(p=>{p.x+=p.vx*f;p.y+=p.vy*f;p.life-=.025*f;});
+particles=particles.filter(p=>p.life>0);
+if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$("message").style.display="none";}
+updateHUD();
+if(worldX/10>=planet.end){
+unlockedPlanet=Math.max(unlockedPlanet,Math.min(planets.length-1,planetIndex+1));save();
+if(planetIndex<planets.length-1)beginNextPlanet();else finishJourney();
+}
+}
+
+/* PREMIUM GRAFIK ENGINE */
+function roundedRect(x,y,w,h,r,fill,stroke){
+ctx.beginPath();
+ctx.roundRect(x,y,w,h,r);
+if(fill){ctx.fillStyle=fill;ctx.fill();}
+if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+}
+
+function drawGlow(x,y,r,color,alpha=1){
+ctx.save();
+ctx.globalAlpha=alpha;
+const g=ctx.createRadialGradient(x,y,0,x,y,r);
+g.addColorStop(0,color);
+g.addColorStop(1,"transparent");
+ctx.fillStyle=g;
+ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ctx.restore();
+}
+
+function drawPlanetBackground(planet){
+const t=Date.now()/1000;
+const sky=ctx.createLinearGradient(0,0,0,H);
+sky.addColorStop(0,planet.skyTop);
+sky.addColorStop(.58,planet.skyBottom);
+sky.addColorStop(1,planet.ground);
+ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+
+drawGlow(W*.78,H*.19,Math.max(W,H)*.34,planet.grass,.12);
+drawGlow(W*.17,H*.5,Math.max(W,H)*.25,"#ffffff",.045);
+
+/* Sterne */
+for(let i=0;i<105;i++){
+const sx=((i*137-worldX*.075)%(W+30)+W+30)%(W+30);
+const sy=(i*71)%Math.max(100,ground-30);
+const twinkle=.35+(Math.sin(t*2+i)*.5+.5)*.55;
+ctx.globalAlpha=twinkle;
+ctx.fillStyle=i%8===0?"#ffe9a8":"#ffffff";
+ctx.beginPath();ctx.arc(sx,sy,i%8===0?1.8:1,0,Math.PI*2);ctx.fill();
+}
+ctx.globalAlpha=1;
+
+/* Sternschnuppen */
+for(let i=0;i<3;i++){
+const sx=((i*317-t*22)%(W+200)+W+200)%(W+200);
+const sy=65+i*53;
+ctx.save();ctx.globalAlpha=.25;
+const sg=ctx.createLinearGradient(sx-55,sy-20,sx,sy);
+sg.addColorStop(0,"transparent");sg.addColorStop(1,"#ffffff");
+ctx.strokeStyle=sg;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx-55,sy-20);ctx.lineTo(sx,sy);ctx.stroke();ctx.restore();
+}
+
+/* Ferne Berge */
+for(let layer=0;layer<3;layer++){
+const base=ground*(.57+layer*.095);
+const speedLayer=.035+layer*.045;
+const width=180+layer*55;
+ctx.beginPath();ctx.moveTo(0,ground);
+for(let x=-width;x<W+width;x+=width){
+const px=((x-worldX*speedLayer)%(W+width*2)+W+width*2)%(W+width*2)-width;
+ctx.lineTo(px,base);
+ctx.lineTo(px+width*.48,base-65-layer*25);
+ctx.lineTo(px+width,base);
+}
+ctx.lineTo(W,ground);ctx.closePath();
+ctx.fillStyle=layer===0?"#111d38":layer===1?"#1b2b45":"#263d55";
+ctx.globalAlpha=.35+layer*.16;ctx.fill();ctx.globalAlpha=1;
+}
+
+/* Nebelstreifen */
+for(let i=0;i<4;i++){
+const x=((i*230-worldX*.12)%(W+260)+W+260)%(W+260)-80;
+const y=ground*.45+i*27;
+ctx.save();ctx.globalAlpha=.08;
+const fog=ctx.createLinearGradient(x,y,x+180,y);
+fog.addColorStop(0,"transparent");fog.addColorStop(.5,"#ffffff");fog.addColorStop(1,"transparent");
+ctx.fillStyle=fog;ctx.fillRect(x,y,180,13);ctx.restore();
+}
+
+/* Wolken */
+for(let i=0;i<7;i++){
+const x=((i*205-worldX*.22)%(W+240)+W+240)%(W+240)-100;
+const y=55+(i%4)*55;
+ctx.save();ctx.globalAlpha=.16;
+ctx.fillStyle="#ffffff";
+ctx.beginPath();
+ctx.ellipse(x,y,35,13,0,0,Math.PI*2);
+ctx.ellipse(x+25,y-10,27,19,0,0,Math.PI*2);
+ctx.ellipse(x+49,y,34,13,0,0,Math.PI*2);
+ctx.fill();
+ctx.restore();
+}
+
+/* Planet am Himmel */
+const px=W*.78,py=H*.22,pr=Math.min(48,W*.105);
+if(planet.id==="saturn"){
+ctx.save();ctx.translate(px,py);ctx.rotate(-.22);
+ctx.strokeStyle="#e8c58d";ctx.lineWidth=13;ctx.globalAlpha=.65;
+ctx.beginPath();ctx.ellipse(0,0,pr*1.65,pr*.43,0,0,Math.PI*2);ctx.stroke();
+ctx.globalAlpha=.9;ctx.strokeStyle="#fff0bd";ctx.lineWidth=3;
+ctx.beginPath();ctx.ellipse(0,0,pr*1.65,pr*.43,0,0,Math.PI*2);ctx.stroke();
+ctx.restore();
+}
+const planetGrad=ctx.createRadialGradient(px-pr*.35,py-pr*.4,2,px,py,pr);
+planetGrad.addColorStop(0,planet.grass);
+planetGrad.addColorStop(.65,planet.skyBottom);
+planetGrad.addColorStop(1,"#101426");
+ctx.save();ctx.shadowColor=planet.grass;ctx.shadowBlur=28;
+ctx.fillStyle=planetGrad;ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fill();ctx.restore();
+ctx.save();ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.clip();
+for(let i=0;i<5;i++){
+ctx.globalAlpha=.15;ctx.fillStyle=i%2?"#ffffff":"#000000";
+ctx.beginPath();ctx.ellipse(px-pr*.3+i*19,py-pr*.4+i*17,pr*.55,pr*.16,.4,0,Math.PI*2);ctx.fill();
+}
+ctx.restore();
+if(planet.id==="saturn"){
+ctx.save();ctx.translate(px,py);ctx.rotate(-.22);
+ctx.strokeStyle="#fff0bd";ctx.lineWidth=5;ctx.globalAlpha=.85;
+ctx.beginPath();ctx.ellipse(0,0,pr*1.65,pr*.43,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+}
+
+/* Gelände */
+for(const p of platforms){
+const x=p.x-worldX+(player?.x||0);
+if(x>W||x+p.w<0)continue;
+const terrain=ctx.createLinearGradient(0,ground,0,H);
+terrain.addColorStop(0,planet.ground);
+terrain.addColorStop(1,"#080d20");
+ctx.fillStyle=terrain;ctx.fillRect(x,ground,p.w,H-ground+40);
+
+const top=ctx.createLinearGradient(0,ground,0,ground+16);
+top.addColorStop(0,planet.grass);top.addColorStop(1,planet.ground);
+ctx.fillStyle=top;ctx.fillRect(x,ground,p.w,15);
+
+/* Oberflächenstruktur */
+ctx.save();ctx.globalAlpha=.17;
+for(let a=0;a<p.w;a+=39){
+ctx.fillStyle=a%2?"#ffffff":"#000000";
+ctx.fillRect(x+a,ground+24+(a%3)*13,17,3);
+ctx.fillRect(x+a+12,ground+65+(a%4)*8,8,3);
+}
+ctx.restore();
+
+/* Kleine Gras-/Kristallformen */
+ctx.save();ctx.strokeStyle=planet.grass;ctx.globalAlpha=.6;ctx.lineWidth=2;
+for(let a=20;a<p.w;a+=90){
+ctx.beginPath();ctx.moveTo(x+a,ground+1);ctx.lineTo(x+a-3,ground-5);ctx.moveTo(x+a,ground+1);ctx.lineTo(x+a+4,ground-7);ctx.stroke();
+}
+ctx.restore();
+}
+
+/* Bodenbeleuchtung */
+drawGlow(W*.5,ground+20,W*.55,planet.grass,.1);
+}
+
+function drawCoin(x,y){
+const pulse=1+Math.sin(Date.now()/130+x)*.1;
+ctx.save();ctx.translate(x,y);ctx.scale(pulse,1);
+ctx.shadowColor="#ffdc51";ctx.shadowBlur=22;
+const g=ctx.createLinearGradient(-12,-12,12,12);
+g.addColorStop(0,"#fff7b0");g.addColorStop(.35,"#ffdf50");g.addColorStop(1,"#c77c00");
+ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();
+ctx.shadowBlur=0;ctx.strokeStyle="#fff3a5";ctx.lineWidth=2.5;ctx.stroke();
+ctx.strokeStyle="#bd7d00";ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle="#9c6500";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText("$",0,5);
+ctx.restore();
+}
+
+function drawObstacle(x,y,w,h){
+ctx.save();
+ctx.shadowColor="#ff453c";ctx.shadowBlur=17;
+const g=ctx.createLinearGradient(x,y,x+w,y+h);
+g.addColorStop(0,"#ff9b79");g.addColorStop(.4,"#e74c55");g.addColorStop(1,"#822d4c");
+roundedRect(x,y,w,h,7,g,"#ffb0a1");
+ctx.shadowBlur=0;
+ctx.fillStyle="#ffffff40";ctx.fillRect(x+5,y+5,w-10,4);
+ctx.fillStyle="#681f36";ctx.fillRect(x+7,y+h-9,w-14,4);
+ctx.strokeStyle="#ffb5a5";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(x+8,y+12);ctx.lineTo(x+w-8,y+h-13);ctx.stroke();
+ctx.restore();
+}
+
+function drawBox(x,y,w,h){
+ctx.save();ctx.shadowColor="#ffbd54";ctx.shadowBlur=18;
+const g=ctx.createLinearGradient(x,y,x+w,y+h);
+g.addColorStop(0,"#f6c477");g.addColorStop(.45,"#a56a38");g.addColorStop(1,"#603b35");
+roundedRect(x,y,w,h,6,g,"#ffe0a0");
+ctx.shadowBlur=0;
+ctx.strokeStyle="#f8d08b";ctx.lineWidth=4;
+ctx.beginPath();ctx.moveTo(x+w*.5,y+2);ctx.lineTo(x+w*.5,y+h-2);ctx.stroke();
+ctx.beginPath();ctx.moveTo(x+2,y+h*.5);ctx.lineTo(x+w-2,y+h*.5);ctx.stroke();
+const lock=ctx.createLinearGradient(x,y,x+w,y+h);
+lock.addColorStop(0,"#fff1a8");lock.addColorStop(1,"#d28a2d");
+ctx.fillStyle=lock;roundedRect(x+w*.37,y+h*.34,w*.26,h*.28,4,lock,"#fff0a0");
+ctx.restore();
+}
+
+function drawPlayer(){
+if(!player)return;
+const color=getColor(skin);
+const t=Date.now()/1000;
+const bob=player.onGround?Math.sin(t*15)*2:0;
+const leg=Math.sin(t*15)*5;
+const x=player.x,y=player.y+bob,w=player.w,h=player.h;
+
+/* Bodenschatten */
+ctx.save();ctx.globalAlpha=.24;
+ctx.fillStyle="#000";ctx.beginPath();
+ctx.ellipse(x+w/2,ground+6,25,7,0,0,Math.PI*2);ctx.fill();ctx.restore();
+
+/* Aura */
+if(aura!=="none"){
+ctx.save();
+const c=auraColor();
+drawGlow(x+w/2,y+h/2,55,c,.3);
+ctx.shadowColor=c;ctx.shadowBlur=25;
+ctx.strokeStyle=c;ctx.globalAlpha=.55;
+ctx.lineWidth=3;ctx.beginPath();
+ctx.ellipse(x+w/2,y+h/2,27+Math.sin(t*5)*3,39+Math.cos(t*4)*3,0,0,Math.PI*2);ctx.stroke();
+ctx.restore();
+}
+
+/* Cyber / Schutzschild */
+if(santaInvuln>0||(aura==="phoenix"||aura==="frost")&&!phoenixShieldUsed){
+ctx.save();ctx.globalAlpha=.25+Math.sin(t*12)*.1;
+ctx.strokeStyle=santaInvuln>0?"#ffe7a3":auraColor();ctx.lineWidth=4;
+ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,32,44,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+
+/* Rucksack */
+if(accessory==="starpack"){
+ctx.save();ctx.shadowColor="#8bdcff";ctx.shadowBlur=12;
+roundedRect(x-9,y+19,13,25,5,"#3177bd","#b7eaff");
+ctx.fillStyle="#ffe78b";ctx.beginPath();ctx.arc(x-2,y+31,3,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+
+/* Beine */
+ctx.save();ctx.fillStyle="#172238";
+roundedRect(x+5,y+h-12+leg*.35,11,14,4,"#172238");
+roundedRect(x+21,y+h-12-leg*.35,11,14,4,"#172238");
+ctx.fillStyle="#dce8ff";
+ctx.fillRect(x+6,y+h-2+leg*.35,10,3);ctx.fillRect(x+22,y+h-2-leg*.35,10,3);
+ctx.restore();
+
+/* Körper */
+ctx.save();ctx.shadowColor=color;ctx.shadowBlur=17;
+const body=ctx.createLinearGradient(x,y,x+w,y+h);
+body.addColorStop(0,"#ffffff");body.addColorStop(.12,color);body.addColorStop(1,"#172238");
+roundedRect(x,y,w,h-8,10,body,"#ffffff99");
+ctx.restore();
+
+/* Gesicht */
+ctx.save();
+ctx.fillStyle="#fff";
+ctx.beginPath();ctx.ellipse(x+24,y+17,7,9,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#172238";
+ctx.beginPath();ctx.arc(x+26,y+17,3,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#ffffff70";ctx.fillRect(x+5,y+7,3,19);
+ctx.restore();
+
+/* Accessoires */
+if(skin==="santa"){
+ctx.font="25px Arial";ctx.fillText("🎅",x-3,y+22);
+}else if(skin==="cyber"){
+ctx.save();ctx.strokeStyle="#49ffe0";ctx.lineWidth=3;ctx.shadowColor="#49ffe0";ctx.shadowBlur=12;
+ctx.beginPath();ctx.moveTo(x+15,y+15);ctx.lineTo(x+33,y+15);ctx.stroke();ctx.restore();
+}
+if(accessory==="santaHat"){
+ctx.save();ctx.font="23px Arial";ctx.fillText("🎅",x-3,y+7);ctx.restore();
+}
+if(accessory==="comet"){
+ctx.save();ctx.font="17px Arial";ctx.fillText("☄️",x+17,y+43);ctx.restore();
+}
+}
+
+function draw(){
+ctx.clearRect(0,0,W,H);
+const planet=currentPlanet();
+drawPlanetBackground(planet);
+
+/* Kleine schwebende Landschaftspartikel */
+for(let i=0;i<18;i++){
+const x=((i*113-worldX*.18)%(W+30)+W+30)%(W+30);
+const y=ground-30-(i*47)%(Math.max(80,H*.4));
+ctx.save();ctx.globalAlpha=.18+Math.sin(Date.now()/500+i)*.1;
+ctx.fillStyle=planet.grass;ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill();ctx.restore();
+}
+
+/* Gegenstände */
+for(const o of objects){
+if(o.used)continue;
+const x=o.x-worldX+(player?.x||0);
+if(x<-100||x>W+100)continue;
+if(o.type==="coin")drawCoin(x,o.y);
+if(o.type==="obstacle")drawObstacle(x,o.y,o.w,o.h);
+if(o.type==="box")drawBox(x,o.y,o.w,o.h);
+}
+
+/* Spieler */
+drawPlayer();
+
+/* Partikel */
+for(const p of particles){
+ctx.save();ctx.globalAlpha=Math.max(0,p.life);
+ctx.shadowColor=p.color;ctx.shadowBlur=12;
+ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+ctx.restore();
+}
+
+/* Interaktionshinweis */
+if(nearObject&&player&&state==="playing"){
+ctx.save();
+ctx.font="bold 14px Arial";ctx.textAlign="center";
+ctx.shadowColor="#000";ctx.shadowBlur=5;ctx.fillStyle="#fff";
+ctx.fillText("E / INTERAGIEREN",player.x+player.w/2,player.y-18);
+ctx.restore();
+}
+
+/* Cinematic Vignette */
+const vignette=ctx.createRadialGradient(W/2,H*.45,Math.min(W,H)*.25,W/2,H*.45,Math.max(W,H)*.78);
+vignette.addColorStop(0,"transparent");vignette.addColorStop(1,"#02061766");
+ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+
+/* Feiner Lichtstreifen am oberen Rand */
+const topLight=ctx.createLinearGradient(0,0,0,45);
+topLight.addColorStop(0,"#ffffff18");topLight.addColorStop(1,"transparent");
+ctx.fillStyle=topLight;ctx.fillRect(0,0,W,45);
+}
+
+function loop(t){
+const dt=Math.min((t-lastTime)/1000||0,.04);lastTime=t;
+update(dt);draw();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* SHOP */
+let shopTab="crates";
+function openShop(){
+if(state==="playing")state="shop";
+$("shopCoins").textContent=Math.floor(coins);$("shop").classList.remove("hidden");
+renderShopItems();renderOffers();
+}
+function closeShop(){
+$("shop").classList.add("hidden");if(state==="shop")state="playing";
+}
+function switchTab(tab){
+shopTab=tab;
+document.querySelectorAll(".shopTabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+$("shopCrates").classList.toggle("hidden",tab!=="crates");
+$("shopItems").classList.toggle("hidden",tab!=="items");
+$("shopOffers").classList.toggle("hidden",tab!=="offers");
+}
+document.querySelectorAll(".shopTabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+function getAllShopItems(){
+return [
+...skins.filter(x=>x.id!=="default").map(x=>({...x,type:"skin",description:"Ein neuer Look für deinen Spieler."})),
+...auras.filter(x=>x.id!=="none").map(x=>({...x,type:"aura",description:x.ability||"Eine besondere Aura."})),
+...accessories.map(x=>({...x,type:"accessory"}))
+];
+}
+function isOwned(item){
+return item.type==="skin"?ownedSkins.includes(item.id):item.type==="aura"?ownedAuras.includes(item.id):ownedAccessories.includes(item.id);
+}
+function isEquipped(item){
+return item.type==="skin"?skin===item.id:item.type==="aura"?aura===item.id:accessory===item.id;
+}
+function renderShopItems(){
+const grid=$("shopGrid");grid.innerHTML="";
+const filter=$("shopSort").value;let list=getAllShopItems();
+if(filter!=="all")list=list.filter(x=>x.rarity===filter);
+list.sort((a,b)=>rarityOrder[b.rarity]-rarityOrder[a.rarity]);
+list.forEach(item=>{
+const div=document.createElement("div");
+div.className="shopCard"+(selectedPreview?.id===item.id?" selected":"");
+div.innerHTML=`<div class="shopIcon">${item.icon}</div><b>${item.name}</b><p class="rarity" style="color:${rarityColors[item.rarity]}">${rarityNames[item.rarity]}</p><p class="sub" style="font-size:11px">${isOwned(item)?"FREIGESCHALTET":"VORSCHAU ANSEHEN"}</p><button>ANSEHEN</button>`;
+div.querySelector("button").onclick=()=>selectPreview(item);grid.appendChild(div);
+});
+}
+function selectPreview(item){
+selectedPreview=item;$("previewIcon").textContent=item.icon;$("previewName").textContent=item.name;
+$("previewRarity").textContent=rarityNames[item.rarity];$("previewRarity").style.color=rarityColors[item.rarity];
+$("previewDescription").textContent=item.description||"Ein besonderer Gegenstand.";
+$("previewAbility").textContent=item.ability||"";
+$("previewEquip").textContent=isEquipped(item)?"BEREITS AUSGERÜSTET":isOwned(item)?"AUSRÜSTEN":"NUR VORSCHAU";
+$("previewEquip").disabled=!isOwned(item)||isEquipped(item);renderShopItems();
+}
+$("previewEquip").onclick=()=>{
+if(!selectedPreview||!isOwned(selectedPreview))return;
+equipItem(selectedPreview);selectPreview(selectedPreview);
+};
+function equipItem(item){
+if(item.type==="skin")skin=item.id;else if(item.type==="aura")aura=item.id;else accessory=item.id;
+save();showPurchase(item.icon,"AUSGERÜSTET!",item.name+" ist jetzt aktiv.");
+}
+$("shopSort").onchange=renderShopItems;
+
+function showPurchase(icon,title,text){
+$("purchaseIcon").textContent=icon;$("purchaseTitle").textContent=title;$("purchaseText").textContent=text;
+const flash=$("purchaseFlash");flash.classList.remove("show");void flash.offsetWidth;flash.classList.add("show");
+setTimeout(()=>flash.classList.remove("show"),1100);
+}
+
+function dateKey(d=new Date()){
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function getDailyOffers(){
+const key=dateKey();let stored={};
+try{stored=JSON.parse(localStorage.getItem("coinRushOffers")||"{}")||{};}catch(e){}
+if(stored.date===key&&Array.isArray(stored.ids))return stored.ids;
+const all=getAllShopItems().filter(x=>x.id!=="none"),pool=[...all],ids=[];
+for(let i=0;i<3&&pool.length;i++){const index=Math.floor(Math.random()*pool.length);ids.push(pool.splice(index,1)[0].id);}
+try{localStorage.setItem("coinRushOffers",JSON.stringify({date:key,ids}));}catch(e){}
+return ids;
+}
+function renderOffers(){
+$("offerDate").textContent="Angebote vom "+dateKey();const box=$("offersList");box.innerHTML="";
+const ids=getDailyOffers();
+ids.forEach(id=>{
+const item=getAllShopItems().find(x=>x.id===id);if(!item)return;
+const price={common:75,rare:110,epic:160,legendary:230,mythic:350,divine:500}[item.rarity];
+const offer=document.createElement("div");offer.className="offer";
+offer.innerHTML=`<div style="font-size:36px">${item.icon}</div><strong>${item.name}</strong><p class="rarity" style="color:${rarityColors[item.rarity]}">${rarityNames[item.rarity]}</p><p><s>${price+Math.ceil(price*.35)} Coins</s> · <b>${price} Coins</b></p><button>${isOwned(item)?"BEREITS BESITZT":"KAUFEN"}</button>`;
+offer.querySelector("button").disabled=isOwned(item);offer.querySelector("button").onclick=()=>buyItem(item,price);box.appendChild(offer);
+});
+}
+function buyItem(item,price){
+if(isOwned(item)){showMessage("Diesen Gegenstand besitzt du bereits!");return;}
+if(coins<price){showMessage("Nicht genug Coins!");return;}
+coins-=price;
+if(item.type==="skin")ownedSkins.push(item.id);else if(item.type==="aura")ownedAuras.push(item.id);else ownedAccessories.push(item.id);
+save();updateHUD();renderOffers();renderShopItems();$("shopCoins").textContent=Math.floor(coins);
+showPurchase(item.icon,"KAUF ERFOLGREICH!",item.name+" wurde freigeschaltet!");
+}
+function randomReward(type){
+const list=type==="skin"?skins.filter(x=>x.id!=="default"&&x.id!=="santa"):type==="accessory"?accessories.filter(x=>x.id!=="santaHat"):auras.filter(x=>x.id!=="none"&&x.id!=="christmas"&&x.id!=="coinAura");
+const roll=Math.random()*100;
+let rarity=roll<40?"common":roll<68?"rare":roll<88?"epic":roll<97?"legendary":roll<99.5?"mythic":"divine";
+let available=list.filter(x=>x.rarity===rarity);if(!available.length)available=list;
+return available[Math.floor(Math.random()*available.length)];
+}
+function openCrate(type){
+const price=type==="skin"?100:type==="accessory"?125:150;
+if(coins<price){showMessage("Nicht genug Coins!");return;}
+coins-=price;const item=randomReward(type);
+const owned=type==="skin"?ownedSkins.includes(item.id):type==="accessory"?ownedAccessories.includes(item.id):ownedAuras.includes(item.id);
+if(type==="skin"){if(!owned)ownedSkins.push(item.id);}else if(type==="accessory"){if(!owned)ownedAccessories.push(item.id);}else if(!owned)ownedAuras.push(item.id);
+let bonus=0;if(owned){bonus=type==="skin"?40:type==="accessory"?50:60;coins+=bonus;}
+save();updateHUD();$("shopCoins").textContent=Math.floor(coins);$("shop").classList.add("hidden");
+$("rewardIcon").textContent=item.icon;$("rewardName").textContent=item.name;
+$("rewardRarity").textContent=rarityNames[item.rarity];$("rewardRarity").style.color=rarityColors[item.rarity];
+$("rewardDescription").textContent=owned?"Doppelter Gegenstand! Du erhältst "+bonus+" Bonus-Coins.":"Neuer Gegenstand freigeschaltet! "+(item.ability||item.description||"Du findest ihn im Inventar.");
+$("reward").classList.remove("hidden");showPurchase(item.icon,"KISTE GEÖFFNET!",item.name+" gefunden!");
+}
+function closeReward(){
+$("reward").classList.add("hidden");if(state==="shop")$("shop").classList.remove("hidden");if(state==="menu")$("menu").classList.remove("hidden");
+}
+function openInventory(){renderInventory();$("inventory").classList.remove("hidden");}
+function renderInventory(){
+const list=$("inventoryItems");list.innerHTML="";
+const all=[
+...skins.filter(x=>ownedSkins.includes(x.id)).map(x=>({...x,type:"skin"})),
+...auras.filter(x=>ownedAuras.includes(x.id)).map(x=>({...x,type:"aura"})),
+...accessories.filter(x=>ownedAccessories.includes(x.id)).map(x=>({...x,type:"accessory"}))
+];
+all.forEach(item=>{
+const div=document.createElement("div");div.className="item";
+div.innerHTML=`<div style="font-size:32px">${item.icon}</div><b>${item.name}</b><p class="rarity" style="color:${rarityColors[item.rarity]}">${rarityNames[item.rarity]}</p>${item.ability?`<p style="font-size:11px">${item.ability}</p>`:""}<button>${isEquipped(item)?"AUSGERÜSTET":"AUSRÜSTEN"}</button>`;
+div.querySelector("button").onclick=()=>{equipItem(item);renderInventory();};list.appendChild(div);
+});
+}
+
+/* STREAK */
+function previousDateKey(key){
+const d=new Date(key+"T12:00:00");d.setDate(d.getDate()-1);return dateKey(d);
+}
+function streakRewardInfo(day){
+return ["🎅 Weihnachtsmütze · Doppelte Münzen","❄️ Weihnachtsaura · 75 % Chance auf ein Extraleben","🎅 Weihnachtsmann-Skin","🪙 2.500 Münzen","🎁 6.767 Münzen ODER Münzen-Aura"][day-1]||"Fünf Tage Weihnachtsgeschenke!";
+}
+function renderStreak(){
+const today=dateKey(),already=lastStreakDate===today;
+const expired=!!lastStreakDate&&!already&&lastStreakDate!==previousDateKey(today);
+const shownDay=expired||(!already&&streakDay>=5)?0:streakDay;
+$("streakInfo").textContent="Deine Serie: "+(already?streakDay:shownDay)+" / 5 Tage"+(already?" · Heute bereits abgeholt":expired?" · Neue Serie beginnt heute":"");
+$("streakDays").innerHTML="";
+for(let i=1;i<=5;i++){
+const div=document.createElement("div");
+div.className="streakDay"+(i<=shownDay?" claimed":"")+(i===Math.min(5,shownDay+1)&&!already?" current":"");
+div.innerHTML="<b>"+(i<=shownDay?"✓":"🎁")+"</b>TAG "+i;$("streakDays").appendChild(div);
+}
+const next=already?Math.min(5,streakDay):Math.min(5,shownDay+1);
+$("streakRewardText").textContent=already?"Du hast dein heutiges Geschenk bereits abgeholt.":"Nächste Belohnung: "+streakRewardInfo(next);
+$("claimStreak").disabled=already;$("claimStreak").textContent=already?"HEUTE ABGEHOLT ✓":"GESCHENK ABHOLEN 🎁";
+}
+function openStreak(){$("streakPanel").classList.remove("hidden");renderStreak();}
+function showStreakReward(icon,name,description){
+$("rewardIcon").textContent=icon;$("rewardName").textContent=name;$("rewardRarity").textContent="WEIHNACHTS-EVENT";
+$("rewardRarity").style.color="#ffe7a3";$("rewardDescription").textContent=description;$("reward").classList.remove("hidden");
+}
+function claimStreak(){
+const today=dateKey();if(lastStreakDate===today){renderStreak();return;}
+streakDay=lastStreakDate===previousDateKey(today)?(streakDay>=5?1:streakDay+1):1;
+if(streakDay===1){
+if(!ownedAccessories.includes("santaHat"))ownedAccessories.push("santaHat");
+accessory="santaHat";showStreakReward("🎅","Weihnachtsmütze","Doppelte Münzen! Die Mütze wurde direkt ausgerüstet.");
+}
+if(streakDay===2){
+if(!ownedAuras.includes("christmas"))ownedAuras.push("christmas");
+aura="christmas";showStreakReward("❄️","Weihnachtsaura","75 % Chance auf ein neues Leben. Aura direkt ausgerüstet.");
+}
+if(streakDay===3){
+if(!ownedSkins.includes("santa"))ownedSkins.push("santa");
+skin="santa";showStreakReward("🎅","Weihnachtsmann-Skin","Freigeschaltet und ausgerüstet!");
+}
+if(streakDay===4){coins+=2500;showStreakReward("🪙","2.500 Münzen","2.500 Coins hinzugefügt!");}
+if(streakDay===5){
+if(Math.random()<.5){coins+=6767;showStreakReward("🎁","6.767 Münzen","Du hast 6.767 Coins erhalten!");}
+else{if(!ownedAuras.includes("coinAura"))ownedAuras.push("coinAura");aura="coinAura";showStreakReward("🪙","Münzen-Aura","Jeder Coin zählt achtmal!");}
+}
+lastStreakDate=today;save();updateHUD();renderStreak();
+}
+
+/* UPDATE INTRO */
+const updateIntroQueue=[];
+let updateIntroPlaying=false;
+let updateIntroQueueStarted=false;
+function queueUpdateIntro(version,title,description,icon="🎄❄️🎅",count="🎁 NEUES UPDATE"){
+const key="coinRushIntro_"+version;
+try{if(localStorage.getItem(key)==="shown")return false;}catch(e){}
+if(updateIntroQueue.some(x=>x.key===key)||(updateIntroPlaying&&window.currentUpdateIntroKey===key))return false;
+updateIntroQueue.push({version,title,description,icon,count,key});
+if(updateIntroQueueStarted)playNextUpdateIntro();return true;
+}
+function playNextUpdateIntro(){
+if(updateIntroPlaying||updateIntroQueue.length===0)return;
+const next=updateIntroQueue.shift();updateIntroPlaying=true;window.currentUpdateIntroKey=next.key;
+$("updateIntroIcon").textContent=next.icon;$("updateIntroKicker").textContent="COIN RUSH · PREMIUM EDITION";
+$("updateIntroTitle").textContent=next.title;$("updateIntroDescription").textContent=next.description;$("updateIntroCount").textContent=next.count;
+$("updateIntro").classList.add("show");try{localStorage.setItem(next.key,"shown");}catch(e){}
+}
+function closeUpdateIntro(){
+$("updateIntro").classList.remove("show");updateIntroPlaying=false;window.currentUpdateIntroKey=null;
+setTimeout(playNextUpdateIntro,450);
+}
+queueUpdateIntro("1.8","💎 UPDATE 1.8","Der Premium-Shop ist da! Entdecke Vorschauen, tägliche Angebote, Kaufanimationen und eine verbesserte Grafik.","💎✨🚀","PREMIUM SHOP · GRAFIK UPGRADE");
+updateIntroQueueStarted=true;setTimeout(playNextUpdateIntro,350);
+
+/* BUTTONS */
+$("start").onclick=startGame;
+$("restart").onclick=startGame;
+$("shopButton").onclick=openShop;
+$("menuShop").onclick=openShop;
+$("menuInventory").onclick=openInventory;
+$("streakOpen").onclick=openStreak;
+$("closeStreak").onclick=()=>$("streakPanel").classList.add("hidden");
+$("claimStreak").onclick=claimStreak;
+$("closeShop").onclick=closeShop;
+$("skinCrate").onclick=()=>openCrate("skin");
+$("auraCrate").onclick=()=>openCrate("aura");
+$("accessoryCrate").onclick=()=>openCrate("accessory");
+$("rewardClose").onclick=closeReward;
+$("closeInventory").onclick=()=>$("inventory").classList.add("hidden");
+
+$("backMenu").onclick=()=>{
+state="menu";$("gameover").classList.add("hidden");
+$("transition").classList.add("hidden");$("menu").classList.remove("hidden");updateHUD();
+};
+
+$("jump").addEventListener("pointerdown",e=>{e.preventDefault();jump();});
+$("interact").addEventListener("pointerdown",e=>{e.preventDefault();interact();});
+
+addEventListener("keydown",e=>{
+if(e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW"){e.preventDefault();jump();}
+if(e.code==="KeyE")interact();
+});
+
+updateHUD();renderStreak();
+</script>
+</body>
+</html>
