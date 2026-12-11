@@ -591,11 +591,571 @@ if(planetIndex<planets.length-1)beginNextPlanet();else finishJourney();
 }
 
 function draw(){
-ctx.clearRect(0,0,W,H);
-const planet=currentPlanet();
-const sky=ctx.createLinearGradient(0,0,0,H);
-sky.addColorStop(0,planet.skyTop);sky.addColorStop(1,planet.skyBottom);
-ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const now = Date.now();
+    const planet = currentPlanet();
+
+    ctx.clearRect(0,0,W,H);
+
+    // Hilfsfunktionen für Licht und Farbverläufe
+    function glow(x,y,r,color,alpha=1){
+        ctx.save();
+        ctx.globalAlpha=alpha;
+        const g=ctx.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,color);
+        g.addColorStop(1,"transparent");
+        ctx.fillStyle=g;
+        ctx.beginPath();
+        ctx.arc(x,y,r,0,Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function rounded(x,y,w,h,r,color){
+        ctx.fillStyle=color;
+        ctx.beginPath();
+        ctx.roundRect(x,y,w,h,r);
+        ctx.fill();
+    }
+
+    // 1. Dynamischer Himmel
+    const sky=ctx.createLinearGradient(0,0,W,H);
+    sky.addColorStop(0,planet.skyTop);
+    sky.addColorStop(.48,planet.skyBottom);
+    sky.addColorStop(1,"#070b1c");
+    ctx.fillStyle=sky;
+    ctx.fillRect(0,0,W,H);
+
+    // 2. Atmosphärische Lichtfelder
+    glow(W*.18,H*.18,230,planet.grass,.18);
+    glow(W*.82,H*.35,260,"#755bff",.15);
+    glow(W*.5,H*.75,300,planet.skyBottom,.18);
+
+    // 3. Sternennebel
+    for(let i=0;i<5;i++){
+        const x=((i*270-worldX*.035)%(W+300)+W+300)%(W+300)-100;
+        const y=H*(.12+(i%3)*.13);
+        glow(x,y,100+i*18,i%2?"#8b7bff":"#59d9ff",.08);
+    }
+
+    // 4. Sterne mit leichtem Funkeln
+    for(let i=0;i<115;i++){
+        const x=((i*137-worldX*.07)%(W+30)+W+30)%(W+30);
+        const y=(i*71)%Math.max(100,ground-30);
+        const twinkle=.35+Math.sin(now/450+i)*.3;
+        const size=i%9===0?3:1.5;
+
+        ctx.save();
+        ctx.globalAlpha=twinkle;
+        ctx.fillStyle=i%8===0?"#b9eaff":"#ffffff";
+        ctx.shadowColor="#ffffff";
+        ctx.shadowBlur=i%9===0?12:4;
+        ctx.beginPath();
+        ctx.arc(x,y,size,0,Math.PI*2);
+        ctx.fill();
+
+        if(i%13===0){
+            ctx.fillRect(x-7,y,14,1);
+            ctx.fillRect(x,y-7,1,14);
+        }
+        ctx.restore();
+    }
+
+    // 5. Entfernte Berglandschaft
+    for(let layer=0;layer<3;layer++){
+        const base=ground-layer*13;
+        const parallax=.08+layer*.045;
+        const offset=(worldX*parallax)%(W+260);
+
+        ctx.beginPath();
+        ctx.moveTo(-300,base);
+
+        for(let x=-300;x<W+400;x+=100){
+            const px=x-offset;
+            const height=55+Math.sin(x*.018+layer)*30+
+                         Math.sin(x*.047+layer*2)*22;
+            ctx.lineTo(px,base-height);
+        }
+
+        ctx.lineTo(W+300,base);
+        ctx.closePath();
+
+        const mountain=ctx.createLinearGradient(0,base-150,0,base);
+        mountain.addColorStop(0,layer===0?"#52658d":"#293858");
+        mountain.addColorStop(1,"#111c36");
+        ctx.fillStyle=mountain;
+        ctx.fill();
+    }
+
+    // 6. Großer Planet am Himmel
+    const planetX=W*.79;
+    const planetY=H*.25;
+    const planetRadius=Math.min(W*.105,72);
+
+    ctx.save();
+    ctx.shadowColor=planet.grass;
+    ctx.shadowBlur=35;
+
+    const planetGradient=ctx.createRadialGradient(
+        planetX-planetRadius*.4,
+        planetY-planetRadius*.45,
+        2,
+        planetX,
+        planetY,
+        planetRadius
+    );
+
+    planetGradient.addColorStop(0,"#ffffff");
+    planetGradient.addColorStop(.18,planet.grass);
+    planetGradient.addColorStop(.7,planet.skyBottom);
+    planetGradient.addColorStop(1,"#10152c");
+
+    ctx.fillStyle=planetGradient;
+    ctx.beginPath();
+    ctx.arc(planetX,planetY,planetRadius,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // Planetoberfläche
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(planetX,planetY,planetRadius,0,Math.PI*2);
+    ctx.clip();
+
+    for(let i=0;i<12;i++){
+        const x=planetX+Math.sin(i*5.2)*planetRadius*.8;
+        const y=planetY+Math.cos(i*3.1)*planetRadius*.65;
+        ctx.fillStyle=i%2?"#ffffff20":"#00000020";
+        ctx.beginPath();
+        ctx.ellipse(x,y,planetRadius*.12,planetRadius*.07,i,0,Math.PI*2);
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // Saturn-Ringe
+    if(planet.id==="saturn"||planet.id==="uranus"){
+        ctx.save();
+        ctx.translate(planetX,planetY);
+        ctx.rotate(-.25);
+        ctx.strokeStyle="#ffe2a6";
+        ctx.lineWidth=7;
+        ctx.globalAlpha=.7;
+        ctx.beginPath();
+        ctx.ellipse(0,0,planetRadius*1.65,planetRadius*.43,0,0,Math.PI*2);
+        ctx.stroke();
+        ctx.strokeStyle="#ffffff";
+        ctx.lineWidth=2;
+        ctx.globalAlpha=.5;
+        ctx.beginPath();
+        ctx.ellipse(0,0,planetRadius*1.8,planetRadius*.5,0,0,Math.PI*2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // 7. Wolken mit Tiefenwirkung
+    for(let i=0;i<9;i++){
+        const x=((i*210-worldX*.19)%(W+260)+W+260)%(W+260)-100;
+        const y=55+(i%4)*48;
+
+        ctx.save();
+        ctx.globalAlpha=.12+(i%3)*.035;
+        ctx.shadowColor="#ffffff";
+        ctx.shadowBlur=18;
+        ctx.fillStyle="#e9f5ff";
+
+        ctx.beginPath();
+        ctx.ellipse(x,y,30,12,0,0,Math.PI*2);
+        ctx.ellipse(x+25,y-9,28,17,0,0,Math.PI*2);
+        ctx.ellipse(x+52,y,32,12,0,0,Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // 8. Boden und Plattformen
+    for(const p of platforms){
+        const x=p.x-worldX+(player?.x||0);
+        if(x>W||x+p.w<0)continue;
+
+        const floorGradient=ctx.createLinearGradient(0,ground,0,H);
+        floorGradient.addColorStop(0,planet.grass);
+        floorGradient.addColorStop(.12,planet.ground);
+        floorGradient.addColorStop(1,"#090e1e");
+
+        ctx.fillStyle=floorGradient;
+        ctx.fillRect(x,ground,p.w,H-ground+50);
+
+        // Leuchtende Oberkante
+        ctx.save();
+        ctx.shadowColor=planet.grass;
+        ctx.shadowBlur=18;
+        ctx.fillStyle=planet.grass;
+        ctx.fillRect(x,ground,p.w,5);
+        ctx.restore();
+
+        // Bodenlinien
+        ctx.strokeStyle="#ffffff12";
+        ctx.lineWidth=1;
+
+        for(let a=0;a<p.w;a+=45){
+            ctx.beginPath();
+            ctx.moveTo(x+a,ground+20);
+            ctx.lineTo(x+a-12,ground+H*.25);
+            ctx.stroke();
+        }
+
+        // Kleine Steine und Bodendetails
+        for(let a=20;a<p.w;a+=75){
+            const stoneY=ground+35+(a%4)*13;
+            ctx.fillStyle="#ffffff18";
+            ctx.beginPath();
+            ctx.ellipse(x+a,stoneY,8,3,0,0,Math.PI*2);
+            ctx.fill();
+        }
+    }
+
+    // 9. Objekte und Münzen
+    for(const o of objects){
+        if(o.used)continue;
+
+        const x=o.x-worldX+(player?.x||0);
+        if(x<-100||x>W+100)continue;
+
+        if(o.type==="coin"){
+            const pulse=1+Math.sin(now/150+x)*.1;
+            const rotation=Math.sin(now/250+x)*.35;
+
+            ctx.save();
+            ctx.translate(x,o.y);
+            ctx.rotate(rotation);
+            ctx.scale(pulse,1);
+
+            ctx.shadowColor="#ffdc51";
+            ctx.shadowBlur=25;
+
+            const coinGradient=ctx.createLinearGradient(-14,-14,14,14);
+            coinGradient.addColorStop(0,"#fff5a8");
+            coinGradient.addColorStop(.35,"#ffdf4f");
+            coinGradient.addColorStop(.7,"#ffae00");
+            coinGradient.addColorStop(1,"#bd7200");
+
+            ctx.fillStyle=coinGradient;
+            ctx.beginPath();
+            ctx.arc(0,0,14,0,Math.PI*2);
+            ctx.fill();
+
+            ctx.strokeStyle="#fff4b0";
+            ctx.lineWidth=2.5;
+            ctx.stroke();
+
+            ctx.shadowBlur=0;
+            ctx.fillStyle="#a56600";
+            ctx.font="bold 15px Arial";
+            ctx.textAlign="center";
+            ctx.fillText("$",0,5);
+
+            // Glanzpunkt
+            ctx.fillStyle="#ffffff";
+            ctx.globalAlpha=.7;
+            ctx.beginPath();
+            ctx.arc(-5,-6,3,0,Math.PI*2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        if(o.type==="obstacle"){
+            ctx.save();
+
+            ctx.shadowColor="#ff4d65";
+            ctx.shadowBlur=15;
+
+            const obstacleGradient=ctx.createLinearGradient(x,o.y,x+o.w,o.y+o.h);
+            obstacleGradient.addColorStop(0,"#ff9b83");
+            obstacleGradient.addColorStop(.5,"#e84c58");
+            obstacleGradient.addColorStop(1,"#84263f");
+
+            ctx.fillStyle=obstacleGradient;
+            ctx.beginPath();
+            ctx.roundRect(x,o.y,o.w,o.h,8);
+            ctx.fill();
+
+            ctx.shadowBlur=0;
+            ctx.strokeStyle="#ffc0ae";
+            ctx.lineWidth=2;
+            ctx.stroke();
+
+            ctx.fillStyle="#ffffff66";
+            ctx.fillRect(x+7,o.y+7,7,5);
+
+            ctx.restore();
+        }
+
+        if(o.type==="box"){
+            ctx.save();
+
+            ctx.shadowColor="#ffbd54";
+            ctx.shadowBlur=20;
+
+            const boxGradient=ctx.createLinearGradient(x,o.y,x+o.w,o.y+o.h);
+            boxGradient.addColorStop(0,"#ffd17b");
+            boxGradient.addColorStop(.4,"#b9783d");
+            boxGradient.addColorStop(1,"#633b27");
+
+            ctx.fillStyle=boxGradient;
+            ctx.beginPath();
+            ctx.roundRect(x,o.y,o.w,o.h,7);
+            ctx.fill();
+
+            ctx.shadowBlur=0;
+            ctx.strokeStyle="#ffe1a0";
+            ctx.lineWidth=3;
+            ctx.stroke();
+
+            ctx.fillStyle="#ffdf75";
+            ctx.fillRect(x+o.w*.4,o.y+10,8,o.h-20);
+
+            ctx.fillStyle="#fff2bd";
+            ctx.fillRect(x+o.w*.25,o.y+o.h*.4,o.w*.5,7);
+
+            ctx.restore();
+        }
+    }
+
+    // 10. Spieler-Schatten
+    if(player){
+        ctx.save();
+        ctx.globalAlpha=.3;
+        ctx.fillStyle="#000000";
+        ctx.filter="blur(5px)";
+        ctx.beginPath();
+        ctx.ellipse(player.x+player.w/2,ground+7,25,7,0,0,Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // 11. Aura hinter dem Spieler
+    if(player&&aura!=="none"){
+        const color=auraColor();
+        const pulse=1+Math.sin(now/160)*.12;
+
+        ctx.save();
+        ctx.globalAlpha=.28;
+        ctx.shadowColor=color;
+        ctx.shadowBlur=40;
+        ctx.fillStyle=color;
+        ctx.beginPath();
+        ctx.ellipse(
+            player.x+player.w/2,
+            player.y+player.h/2,
+            35*pulse,
+            48*pulse,
+            0,0,Math.PI*2
+        );
+        ctx.fill();
+        ctx.restore();
+
+        // Aura-Ring
+        ctx.save();
+        ctx.globalAlpha=.45;
+        ctx.strokeStyle=color;
+        ctx.lineWidth=2;
+        ctx.shadowColor=color;
+        ctx.shadowBlur=15;
+        ctx.beginPath();
+        ctx.ellipse(
+            player.x+player.w/2,
+            player.y+player.h/2,
+            29*pulse,
+            40*pulse,
+            0,0,Math.PI*2
+        );
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // 12. Spieler-Modell
+    if(player){
+        const color=getColor(skin);
+        const bob=player.onGround?Math.sin(now/65)*2:0;
+        const leg=Math.sin(now/65)*5;
+
+        ctx.save();
+        ctx.translate(player.x,player.y+bob);
+
+        // Schutzschild
+        if(santaInvuln>0){
+            ctx.save();
+            ctx.globalAlpha=.5+Math.sin(now/45)*.3;
+            ctx.strokeStyle="#fff0a8";
+            ctx.lineWidth=4;
+            ctx.shadowColor="#fff0a8";
+            ctx.shadowBlur=25;
+            ctx.beginPath();
+            ctx.roundRect(-9,-9,player.w+18,player.h+18,18);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Laufende Beine
+        const legGradient=ctx.createLinearGradient(0,player.h-15,0,player.h);
+        legGradient.addColorStop(0,"#3d4665");
+        legGradient.addColorStop(1,"#11182c");
+
+        ctx.fillStyle=legGradient;
+        ctx.beginPath();
+        ctx.roundRect(5,player.h-14+leg,12,17,5);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(22,player.h-14-leg,12,17,5);
+        ctx.fill();
+
+        // Schuhe
+        ctx.fillStyle="#101629";
+        ctx.beginPath();
+        ctx.roundRect(2,player.h-5+leg,17,8,4);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(20,player.h-5-leg,17,8,4);
+        ctx.fill();
+
+        // Arme
+        ctx.fillStyle=color;
+        ctx.beginPath();
+        ctx.roundRect(-4,19+bob,9,25,5);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(31,19-bob,9,25,5);
+        ctx.fill();
+
+        // Körper mit Farbverlauf
+        const bodyGradient=ctx.createLinearGradient(0,0,player.w,player.h);
+        bodyGradient.addColorStop(0,"#ffffff");
+        bodyGradient.addColorStop(.12,color);
+        bodyGradient.addColorStop(.65,color);
+        bodyGradient.addColorStop(1,"#20263e");
+
+        ctx.save();
+        ctx.shadowColor=color;
+        ctx.shadowBlur=18;
+        ctx.fillStyle=bodyGradient;
+        ctx.beginPath();
+        ctx.roundRect(0,12,player.w,player.h-18,10);
+        ctx.fill();
+        ctx.restore();
+
+        // Körper-Glanz
+        ctx.fillStyle="#ffffff55";
+        ctx.beginPath();
+        ctx.roundRect(5,17,6,player.h-29,3);
+        ctx.fill();
+
+        // Kopf
+        const headGradient=ctx.createLinearGradient(0,0,0,25);
+        headGradient.addColorStop(0,"#fff1d2");
+        headGradient.addColorStop(1,"#d4b8a0");
+
+        ctx.fillStyle=headGradient;
+        ctx.beginPath();
+        ctx.arc(18,9,13,0,Math.PI*2);
+        ctx.fill();
+
+        // Augen
+        ctx.fillStyle="#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(22,8,4,5,0,0,Math.PI*2);
+        ctx.fill();
+
+        ctx.fillStyle="#1c2438";
+        ctx.beginPath();
+        ctx.arc(23,8,2,0,Math.PI*2);
+        ctx.fill();
+
+        // Mund
+        ctx.strokeStyle="#815d58";
+        ctx.lineWidth=1.5;
+        ctx.beginPath();
+        ctx.arc(23,15,3,.1,1.3);
+        ctx.stroke();
+
+        // Skin-spezifische Details
+        if(skin==="santa"){
+            ctx.font="24px Arial";
+            ctx.fillText("🎅",-3,22);
+        }
+
+        if(skin==="cyber"){
+            ctx.strokeStyle="#49ffe0";
+            ctx.lineWidth=2;
+            ctx.shadowColor="#49ffe0";
+            ctx.shadowBlur=12;
+            ctx.strokeRect(5,19,26,17);
+        }
+
+        if(skin==="toxic"){
+            ctx.fillStyle="#a6ff4d";
+            ctx.shadowColor="#a6ff4d";
+            ctx.shadowBlur=12;
+            ctx.beginPath();
+            ctx.arc(8,28,3,0,Math.PI*2);
+            ctx.arc(27,39,3,0,Math.PI*2);
+            ctx.fill();
+        }
+
+        // Accessoire
+        if(accessory!=="none"){
+            const acc=accessories.find(a=>a.id===accessory);
+            if(acc){
+                ctx.font="21px Arial";
+                ctx.shadowColor="#ffffff";
+                ctx.shadowBlur=12;
+                ctx.fillText(acc.icon,-7,22);
+            }
+        }
+
+        ctx.restore();
+    }
+
+    // 13. Partikel mit Leuchten
+    for(const p of particles){
+        ctx.save();
+        ctx.globalAlpha=Math.max(0,p.life);
+        ctx.fillStyle=p.color;
+        ctx.shadowColor=p.color;
+        ctx.shadowBlur=14;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    // 14. Interaktionshinweis
+    if(nearObject&&player&&state==="playing"){
+        const x=player.x+player.w/2;
+        const y=player.y-28;
+
+        ctx.save();
+        ctx.font="bold 14px Arial";
+        ctx.textAlign="center";
+        ctx.shadowColor="#ffffff";
+        ctx.shadowBlur=10;
+        ctx.fillStyle="#ffffff";
+        ctx.fillText("E  ·  INTERAGIEREN",x,y);
+        ctx.restore();
+    }
+
+    // 15. Leichter Bildschirmrahmen für Kinoeffekt
+    const vignette=ctx.createRadialGradient(
+        W/2,H/2,Math.min(W,H)*.25,
+        W/2,H/2,Math.max(W,H)*.75
+    );
+    vignette.addColorStop(0,"transparent");
+    vignette.addColorStop(1,"#02061255");
+
+    ctx.fillStyle=vignette;
+    ctx.fillRect(0,0,W,H);
+}
 
 // Parallax stars
 for(let i=0;i<75;i++){
