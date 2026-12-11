@@ -5,23 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>COIN RUSH 1.4 – AURA POWERS</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#10152b;color:white;font-family:Arial;overflow:hidden}
-button{border:0;border-radius:12px;padding:12px 18px;font-weight:bold;cursor:pointer;background:#ffca28;color:#20202a}
-button:active{transform:scale(.96)}
-#game{display:block;width:100vw;height:100dvh;touch-action:none}
-.panel{position:absolute;inset:0;background:#10152bee;display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto}
-.card{background:#202b4d;border:1px solid #53648c;border-radius:22px;padding:22px;width:min(440px,100%);text-align:center;max-height:92dvh;overflow:auto}
-h1{font-size:42px;color:#ffca28;margin:5px}
-.sub{color:#bdc8e4}
-.hidden{display:none!important}
-#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-#hud>*{pointer-events:auto}
-#coins{background:#10152bdc;padding:10px 15px;border-radius:12px;font-weight:bold}
-#shopButton{background:#9b69ff;color:white}
-#controls{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none}
-#controls button{pointer-events:auto;width:100px;height:65px;touch-action:none}
+<:65px;touch-action:none}
 #jump{background:#ffca28}
 #interact{background:#63e6be}
 #message{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#10152ddd;padding:10px 16px;border-radius:12px;display:none;z-index:5}
