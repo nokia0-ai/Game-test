@@ -87,10 +87,11 @@ h2{margin:8px 0;color:#ffe4a0}
 #powerHud{position:absolute;top:62px;right:12px;display:flex;gap:6px;z-index:3}
 #powerHud span{background:#10152bdd;padding:6px 9px;border-radius:10px;font-weight:bold;font-size:13px}
 #message{z-index:60}
-.planetGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.planetGrid button{background:#263b60;color:white;font-size:12px;padding:10px 4px}
+.planetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;max-height:58dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.planetGrid button{background:#263b60;color:white;font-size:12px;padding:10px 4px;min-width:0;min-height:68px;line-height:1.25}
 .planetGrid button span{display:block;font-size:26px}
 .planetGrid button:disabled{opacity:.35;cursor:not-allowed}
+.planetSection{grid-column:1/-1;margin:8px 0 0;padding:9px 10px;text-align:left;border-bottom:1px solid #7185ad;color:#ffe4a0;font-size:12px;font-weight:bold;letter-spacing:1px}
 .ach{display:flex;gap:10px;align-items:center;text-align:left;background:#263453;border:1px solid #485b83;border-radius:12px;padding:10px;margin:6px 0}
 .ach.done{border-color:#65e6a8;background:#1f4a42}
 .ach div:first-child{font-size:28px}
@@ -279,10 +280,10 @@ let stats=Object.assign({runs:0,totalCoins:0,boxes:0,powerups:0,maxCombo:0,plane
 for(const k in stats)stats[k]=finite(stats[k]);
 let combo=0,comboTimer=0,power={magnet:0,shield:0,double:0},shopOpen=false;
 let auraCooldown=0,auraBuffTimer=0,auraBuffType="",auraShieldUsed=false,auraAirJumpUsed=false;
-let bossDefeated=false,darkLord=null;
+let bossDefeated=saved.bossDefeated===true,darkLord=null;
 
 function save(){
-try{localStorage.setItem("coinRushSave",JSON.stringify({coins,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,achievements,stats}));}catch(e){}
+try{localStorage.setItem("coinRushSave",JSON.stringify({coins,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,bossDefeated,achievements,stats}));}catch(e){}
 }
 
 const rarityNames={common:"GEWÖHNLICH",rare:"SELTEN",epic:"EPISCH",legendary:"LEGENDÄR",mythic:"MYTHISCH",divine:"GÖTTLICH"};
@@ -439,9 +440,20 @@ d.innerHTML=`<div>${done?a.icon:"🔒"}</div><div><b>${a.name}</b><br><small>${a
 }
 function renderPlanetSelect(){
 const g=$("planetGrid");g.innerHTML="";
-planets.forEach((p,i)=>{const b=document.createElement("button");b.innerHTML=`<span>${i<=unlockedPlanet?p.emoji:"🔒"}</span>${p.name}`;
+planets.forEach((p,i)=>{
+if(i===bossPlanetIndex)appendPlanetSection(g,"⚔️ VOR DEM BOSS");
+if(i===bossPlanetIndex+1)appendPlanetSection(g,"🌠 NEUE PLANETEN · NACH DEM BOSS");
+const b=document.createElement("button");b.innerHTML=`<span>${i<=unlockedPlanet?p.emoji:"🔒"}</span>${String(i+1).padStart(2,"0")} · ${p.name}`;
+b.setAttribute("aria-label",`${i<=unlockedPlanet?"Freigeschaltet":"Gesperrt"}: Planet ${i+1}, ${p.name}`);
 b.disabled=i>unlockedPlanet;if(i===startPlanet)b.style.background="#7a4d19";
-b.onclick=()=>{startPlanet=i;save();renderPlanetSelect();updateHUD();};g.appendChild(b);});
+b.onclick=()=>{startPlanet=i;save();renderPlanetSelect();updateHUD();};g.appendChild(b);
+});
+}
+function appendPlanetSection(grid,label){
+const heading=document.createElement("div");
+heading.className="planetSection";
+heading.textContent=label;
+grid.appendChild(heading);
 }
 
 if(!ownedSkins.includes("default"))ownedSkins.unshift("default");
@@ -490,7 +502,7 @@ if(currentPlanet().meteors){for(let x=900;x<len;x+=700+Math.random()*900)objects
 
 function startGame(){
 if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=null;}
-planetIndex=startPlanet;bossDefeated=false;darkLord=null;phoenixShieldUsed=false;auraShieldUsed=false;auraAirJumpUsed=false;auraCooldown=0;auraBuffTimer=0;combo=0;comboTimer=0;power={magnet:0,shield:0,double:0};if(document.activeElement)document.activeElement.blur();stats.runs++;save();chronosAirJumpUsed=false;toxicShieldUsed=false;santaInvuln=0;cyberBoostTimer=0;cyberBoostCooldown=0;
+planetIndex=startPlanet;darkLord=null;phoenixShieldUsed=false;auraShieldUsed=false;auraAirJumpUsed=false;auraCooldown=0;auraBuffTimer=0;combo=0;comboTimer=0;power={magnet:0,shield:0,double:0};if(document.activeElement)document.activeElement.blur();stats.runs++;save();chronosAirJumpUsed=false;toxicShieldUsed=false;santaInvuln=0;cyberBoostTimer=0;cyberBoostCooldown=0;
 state="playing";worldX=0;speed=5;runCoins=0;
 player={x:120,y:ground-55,w:36,h:55,vy:0,onGround:true};
 generateWorld();$("purchaseFlash").classList.remove("show");
@@ -510,7 +522,7 @@ state="transition";save();updateHUD();
 }
 
 function finishJourney(){
-if(!bossDefeated){startBossFight();return;}
+if(!bossDefeated&&planetIndex===bossPlanetIndex){startBossFight();return;}
 if(planetIndex<planets.length-1){beginNextPlanet();return;}
 state="over";if(startPlanet===0)stats.journeys++;highscore=Math.max(highscore,Math.floor(worldX/10));save();checkAchievements();sfx(523,.4,"triangle",.07,500);
 $("hud").classList.add("hidden");$("controls").classList.add("hidden");$("combo").style.display="none";$("powerHud").innerHTML="";
@@ -520,9 +532,12 @@ $("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover"
 }
 function startBossFight(){
 state="playing";
-bossDefeated=false;
 
 worldX=currentPlanet().end*10;
+platforms=[{x:worldX-100,w:W+500}];
+objects=[];
+particles=[];
+nearObject=null;
 player.y=ground-player.h;
 player.vy=0;
 player.onGround=true;
@@ -532,10 +547,11 @@ y:-160,
 w:75,
 h:125,
 phase:"fall",
+attackStep:"warn",
 timer:0,
 attacks:0,
-exhausted:false,
-pitX:W+450
+hits:0,
+pitX:0
 };
 
 showMessage("Eine dunkle Gestalt nähert sich ...");
@@ -578,36 +594,63 @@ showMessage("DUNKLER LORD: Du bist weit gekommen. Doch hier endet deine Reise!")
 
 else if(lord.phase==="talk"){
 if(lord.timer>3){
-lord.phase="attack";
+lord.phase="approach";
 lord.timer=0;
-showMessage("DUNKLER LORD: Jetzt wirst du fallen!");
+showMessage("DUNKLER LORD: Versuch mir zu entkommen!");
+}
+}
+
+else if(lord.phase==="approach"){
+lord.x-=320*dt;
+if(lord.x<=player.x+230){
+lord.x=player.x+230;
+lord.phase="attack";
+lord.attackStep="warn";
+lord.timer=0;
+showMessage("ACHTUNG! Springe, wenn der Lord anstürmt!");
 }
 }
 
 else if(lord.phase==="attack"){
-lord.x-=260*dt;
-
-if(lord.timer>1.2){
-lord.attacks++;
+if(lord.attackStep==="warn"){
+if(lord.timer>1.4){
+lord.attackStep="windup";
 lord.timer=0;
+showMessage("Der Lord holt aus! Mach dich bereit.");
+}
+}else if(lord.attackStep==="windup"){
+if(lord.timer>.65){
+lord.attackStep="lunge";
+lord.timer=0;
+lord.x=player.x+150;
+showMessage("JETZT SPRINGEN!");
+}
+}else{
+const previousX=lord.x;
+lord.x-=700*dt;
 
-if(player.onGround){
-showMessage("Der Lord hat dich erwischt!");
-if(!absorbHit()){
+const crossedPlayer=lord.x<=player.x+player.w&&previousX+lord.w>=player.x;
+const verticalHit=player.y+player.h>lord.y+lord.h-45&&player.y<lord.y+lord.h-10;
+if(crossedPlayer&&verticalHit){
+if(!absorbHit())lord.hits++;
+if(lord.hits>=3){
+showMessage("Der Lord hat dich dreimal erwischt!");
 gameOver();
 return;
 }
-}else{
-showMessage("Du bist ausgewichen!");
 }
 
-lord.x=W-170;
-
+if(crossedPlayer||lord.x+lord.w<player.x){
+lord.attacks++;
+lord.timer=0;
 if(lord.attacks>=3){
 lord.phase="tired";
-lord.timer=0;
-lord.exhausted=true;
-showMessage("Der Lord ist erschöpft!");
+showMessage("Der Lord ist erschöpft! Locke ihn zur Grube.");
+}else{
+lord.attackStep="warn";
+lord.x=player.x+230;
+showMessage(`Ausgewichen! Angriff ${lord.attacks+1} von 3 – bereitmachen!`);
+}
 }
 }
 }
@@ -616,23 +659,23 @@ else if(lord.phase==="tired"){
 if(lord.timer>2){
 lord.phase="pit";
 lord.timer=0;
-lord.pitX=W+350;
-showMessage("Locke den Lord in die Grube!");
+lord.pitX=player.x+230;
+lord.x=Math.max(W-170,lord.pitX+180);
+showMessage("Die Grube ist offen! Weiche zurück und lass ihn hineinlaufen!");
 }
 }
 
 else if(lord.phase==="pit"){
-lord.x-=150*dt;
-lord.pitX-=speed*60*dt;
+if(lord.x+lord.w/2>lord.pitX-45){
+lord.x-=240*dt;
+}else{
+lord.y+=420*dt;
 
-const pitGap=lord.pitX-(lord.x+lord.w);
-if(pitGap>=-lord.w&&pitGap<=60){
-lord.y+=500*dt;
-
-if(lord.y>H){
+if(lord.y>ground+lord.h){
 bossDefeated=true;
 coins+=5000;
 runCoins+=5000;
+unlockedPlanet=Math.max(unlockedPlanet,bossPlanetIndex+1);
 save();
 checkAchievements();
 
@@ -818,7 +861,9 @@ particles.forEach(p=>{p.x+=p.vx*f;p.y+=p.vy*f;p.life-=.025*f;});
 particles=particles.filter(p=>p.life>0);
 updateHUD();
 if(worldX/10>=planet.end){
-highscore=Math.max(highscore,Math.floor(worldX/10));unlockedPlanet=Math.max(unlockedPlanet,Math.min(planets.length-1,planetIndex+1));save();
+highscore=Math.max(highscore,Math.floor(worldX/10));
+const nextUnlocked=planetIndex===bossPlanetIndex&&!bossDefeated?planetIndex:Math.min(planets.length-1,planetIndex+1);
+unlockedPlanet=Math.max(unlockedPlanet,nextUnlocked);save();
 if(planetIndex===bossPlanetIndex&&!bossDefeated){finishJourney();}
 else if(planetIndex<planets.length-1){beginNextPlanet();}
 else{finishJourney();}
