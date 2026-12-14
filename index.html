@@ -255,7 +255,7 @@ const finite=(v,fallback=0)=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:fal
 if(!saved||typeof saved!=="object"||Array.isArray(saved))saved={};
 let coins=finite(saved.coins);
 let highscore=finite(saved.highscore);
-let unlockedPlanet=Math.min(23,Math.floor(finite(saved.unlockedPlanet)));
+let unlockedPlanet=Math.min(47,Math.floor(finite(saved.unlockedPlanet)));
 let ownedSkins=Array.isArray(saved.ownedSkins)?[...new Set(saved.ownedSkins.filter(x=>typeof x==="string"))]:["default"];
 let ownedAuras=Array.isArray(saved.ownedAuras)?[...new Set(saved.ownedAuras.filter(x=>typeof x==="string"))]:["none"];
 let ownedAccessories=Array.isArray(saved.ownedAccessories)?[...new Set(saved.ownedAccessories.filter(x=>typeof x==="string"))]:[];
@@ -373,8 +373,33 @@ const planets=[
 {id:"eventhorizon",name:"EREIGNISHORIZONT",end:1200,gravity:1.28,jump:-18,skyTop:"#030208",skyBottom:"#382052",ground:"#100b1b",grass:"#c17aff",emoji:"🕳️",meteors:true},
 {id:"photonstorm",name:"PHOTONENSTURM",end:1250,gravity:.92,jump:-16.5,skyTop:"#09243a",skyBottom:"#277ca5",ground:"#12374d",grass:"#80eaff",emoji:"⚡",meteors:true},
 {id:"godstar",name:"GOTTESSTERN",end:1300,gravity:1.35,jump:-19,skyTop:"#251b08",skyBottom:"#b58b37",ground:"#51401a",grass:"#fff0a6",emoji:"✨",meteors:true},
-{id:"whitehole",name:"WEISSES LOCH",end:1400,gravity:1.5,jump:-20,skyTop:"#e9f4ff",skyBottom:"#8e9dc9",ground:"#343b66",grass:"#ffffff",emoji:"⚪",meteors:true}
+{id:"whitehole",name:"WEISSES LOCH",end:1400,gravity:1.5,jump:-20,skyTop:"#e9f4ff",skyBottom:"#8e9dc9",ground:"#343b66",grass:"#ffffff",emoji:"⚪",meteors:true},
+{id:"novaPrime",name:"NOVA PRIME",end:1450,gravity:1.45,jump:-20.5,skyTop:"#1f0d3d",skyBottom:"#d66b9f",ground:"#4b1f55",grass:"#ff9ed8",emoji:"💥",meteors:true},
+{id:"sunforge",name:"SONNENSCHMIEDE",end:1500,gravity:1.55,jump:-21,skyTop:"#401500",skyBottom:"#f28c30",ground:"#74320a",grass:"#ffce73",emoji:"☀️",meteors:true},
+{id:"frozenVoid",name:"GEFRORENE LEERE",end:1550,gravity:.95,jump:-18,skyTop:"#071a2e",skyBottom:"#77b7c9",ground:"#20506a",grass:"#c7fbff",emoji:"🧊",meteors:true},
+{id:"galaxyCore",name:"GALAXIEKERN",end:1600,gravity:1.6,jump:-21.5,skyTop:"#09031a",skyBottom:"#8356a8",ground:"#28143f",grass:"#cf9aff",emoji:"🌌",meteors:true},
+{id:"emeraldMoon",name:"SMARAGDMOND",end:1650,gravity:.32,jump:-12,skyTop:"#08251b",skyBottom:"#3a9f76",ground:"#1b6048",grass:"#75ffbd",emoji:"🟢",meteors:true},
+{id:"rubyMars",name:"RUBINMARS",end:1700,gravity:.78,jump:-15.5,skyTop:"#3d0713",skyBottom:"#c23b56",ground:"#762035",grass:"#ff7c96",emoji:"♦️",meteors:true},
+{id:"cyberCity",name:"CYBERSTADT",end:1750,gravity:1.25,jump:-19,skyTop:"#07131f",skyBottom:"#184c63",ground:"#102a38",grass:"#53f2d1",emoji:"🏙️",meteors:true},
+{id:"stormPlanet",name:"STURMPLANET",end:1800,gravity:1.1,jump:-18,skyTop:"#10182e",skyBottom:"#4d70a7",ground:"#273c5c",grass:"#9fcaff",emoji:"🌩️",meteors:true},
+{id:"volcanicMoon",name:"VULKANMOND",end:1850,gravity:.68,jump:-14.5,skyTop:"#250606",skyBottom:"#c33d18",ground:"#53160d",grass:"#ff8a45",emoji:"🌋",meteors:true},
+{id:"crystalPrime",name:"KRISTALL PRIME",end:1900,gravity:.52,jump:-13.5,skyTop:"#092238",skyBottom:"#45aaca",ground:"#174c68",grass:"#9ef8ff",emoji:"💎",meteors:true},
+{id:"neonNebula",name:"NEONNEBEL",end:1950,gravity:.88,jump:-16,skyTop:"#20064a",skyBottom:"#bd46c8",ground:"#38155c",grass:"#ff83ef",emoji:"🌈",meteors:true},
+{id:"ancientRuins",name:"ALTE RUINEN",end:2000,gravity:1.32,jump:-19.5,skyTop:"#302315",skyBottom:"#9d8060",ground:"#5b4a35",grass:"#d8bc8c",emoji:"🏛️",meteors:true},
+{id:"shadowRealm",name:"SCHATTENREICH",end:2050,gravity:1.15,jump:-18.5,skyTop:"#050509",skyBottom:"#30203f",ground:"#15101d",grass:"#9d78bd",emoji:"🌑",meteors:true},
+{id:"timeWorld",name:"ZEITWELT",end:2100,gravity:.74,jump:-15,skyTop:"#16112a",skyBottom:"#a48bc6",ground:"#40375a",grass:"#ded0ff",emoji:"⏳",meteors:true},
+{id:"phoenixWorld",name:"PHÖNIXWELT",end:2150,gravity:1.42,jump:-20,skyTop:"#3a0d09",skyBottom:"#d65a2c",ground:"#772216",grass:"#ffb15c",emoji:"🔥",meteors:true},
+{id:"quantumWorld",name:"QUANTENWELT",end:2200,gravity:.9,jump:-16.5,skyTop:"#051522",skyBottom:"#317f85",ground:"#123d42",grass:"#78ffd8",emoji:"⚛️",meteors:true},
+{id:"starlightOcean",name:"STERNENOZEAN",end:2250,gravity:.48,jump:-13,skyTop:"#061d47",skyBottom:"#238ac0",ground:"#154f78",grass:"#77cfff",emoji:"🌊",meteors:true},
+{id:"dragonsNest",name:"DRACHENNEST",end:2300,gravity:1.38,jump:-20,skyTop:"#1d0908",skyBottom:"#8e3a25",ground:"#502218",grass:"#da7655",emoji:"🐉",meteors:true},
+{id:"cosmicGarden",name:"KOSMISCHER GARTEN",end:2350,gravity:.58,jump:-14,skyTop:"#102d1c",skyBottom:"#57a36d",ground:"#234e32",grass:"#a5ff9d",emoji:"🌿",meteors:true},
+{id:"diamondRing",name:"DIAMANTENRING",end:2400,gravity:1.0,jump:-17.5,skyTop:"#101b36",skyBottom:"#81aebd",ground:"#2a4659",grass:"#d5ffff",emoji:"💍",meteors:true},
+{id:"infinityCore",name:"UNENDLICHKEITSKERN",end:2450,gravity:1.65,jump:-22,skyTop:"#090414",skyBottom:"#5b3182",ground:"#24112f",grass:"#d2a3ff",emoji:"♾️",meteors:true},
+{id:"lastStar",name:"LETZTER STERN",end:2500,gravity:1.7,jump:-22.5,skyTop:"#241700",skyBottom:"#c99e46",ground:"#5a471c",grass:"#fff3a2",emoji:"⭐",meteors:true},
+{id:"cosmicThrone",name:"KOSMISCHER THRON",end:2600,gravity:1.75,jump:-23,skyTop:"#09051b",skyBottom:"#7a48a4",ground:"#2e1a48",grass:"#efbbff",emoji:"👑",meteors:true}
 ];
+
+const bossPlanetIndex=planets.findIndex(p=>p.id==="whitehole");
 
 /* SOUND */
 let audioCtx=null;
@@ -394,7 +419,7 @@ const achList=[
 {id:"moon",icon:"🌕",name:"Mondlandung",desc:"Erreiche den Mond",reward:150,check:()=>unlockedPlanet>=1},
 {id:"half",icon:"🪐",name:"Halbzeit",desc:"Erreiche Uranus",reward:400,check:()=>unlockedPlanet>=6},
 {id:"blackhole",icon:"🕳️",name:"Ereignishorizont",desc:"Erreiche das Schwarze Loch",reward:1000,check:()=>unlockedPlanet>=11},
-{id:"whitehole",icon:"⚪",name:"Jenseits der Sterne",desc:"Erreiche das Weiße Loch",reward:2000,check:()=>unlockedPlanet>=planets.length-1},
+{id:"whitehole",icon:"⚪",name:"Jenseits der Sterne",desc:"Erreiche das Weiße Loch",reward:2000,check:()=>unlockedPlanet>=bossPlanetIndex},
 {id:"boss",icon:"👤",name:"Bezwinger des letzten Menschen",desc:"Besiege den letzten Menschen",reward:5000,check:()=>bossDefeated},
 {id:"journey",icon:"🚀",name:"Galaxie-Bezwinger",desc:"Schaffe die ganze Reise",reward:2500,check:()=>stats.journeys>=1},
 {id:"combo10",icon:"🔥",name:"Feuer frei",desc:"Erreiche eine 10er-Combo",reward:200,check:()=>stats.maxCombo>=10},
@@ -486,6 +511,7 @@ state="transition";save();updateHUD();
 
 function finishJourney(){
 if(!bossDefeated){startBossFight();return;}
+if(planetIndex<planets.length-1){beginNextPlanet();return;}
 state="over";if(startPlanet===0)stats.journeys++;highscore=Math.max(highscore,Math.floor(worldX/10));save();checkAchievements();sfx(523,.4,"triangle",.07,500);
 $("hud").classList.add("hidden");$("controls").classList.add("hidden");$("combo").style.display="none";$("powerHud").innerHTML="";
 $("gameoverTitle").textContent="GALAXIE GERETTET!";
@@ -612,7 +638,7 @@ checkAchievements();
 
 darkLord=null;
 showMessage("DER DUNKLE LORD IST BESIEGT! +5.000 COINS");
-finishJourney();
+beginNextPlanet();
 }
 }
 }
@@ -793,7 +819,9 @@ particles=particles.filter(p=>p.life>0);
 updateHUD();
 if(worldX/10>=planet.end){
 highscore=Math.max(highscore,Math.floor(worldX/10));unlockedPlanet=Math.max(unlockedPlanet,Math.min(planets.length-1,planetIndex+1));save();
-if(planetIndex<planets.length-1)beginNextPlanet();else finishJourney();
+if(planetIndex===bossPlanetIndex&&!bossDefeated){finishJourney();}
+else if(planetIndex<planets.length-1){beginNextPlanet();}
+else{finishJourney();}
 }
 }
 
