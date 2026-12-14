@@ -223,7 +223,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="updateIntroCard">
 <div id="updateIntroIcon">🎄❄️🎅</div>
 <div id="updateIntroKicker">COIN RUSH · PREMIUM EDITION</div>
-<h1 id="updateIntroTitle">UPDATE 2.0</h1>
+<h1 id="updateIntroTitle">UPDATE 1.9</h1>
 <p id="updateIntroDescription">Der Premium-Shop ist da!</p>
 <div id="updateIntroCount">💎 NEUER SHOP · NEUE GRAFIK</div>
 <button id="updateIntroButton" onclick="closeUpdateIntro()">LOS GEHT'S</button>
@@ -255,7 +255,7 @@ const finite=(v,fallback=0)=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:fal
 if(!saved||typeof saved!=="object"||Array.isArray(saved))saved={};
 let coins=finite(saved.coins);
 let highscore=finite(saved.highscore);
-let unlockedPlanet=Math.min(17,Math.floor(finite(saved.unlockedPlanet)));
+let unlockedPlanet=Math.min(23,Math.floor(finite(saved.unlockedPlanet)));
 let ownedSkins=Array.isArray(saved.ownedSkins)?[...new Set(saved.ownedSkins.filter(x=>typeof x==="string"))]:["default"];
 let ownedAuras=Array.isArray(saved.ownedAuras)?[...new Set(saved.ownedAuras.filter(x=>typeof x==="string"))]:["none"];
 let ownedAccessories=Array.isArray(saved.ownedAccessories)?[...new Set(saved.ownedAccessories.filter(x=>typeof x==="string"))]:[];
@@ -367,7 +367,13 @@ const planets=[
 {id:"abyss",name:"ABGRUND",end:1000,gravity:.9,jump:-16,skyTop:"#02030b",skyBottom:"#17152e",ground:"#100d20",grass:"#8e72d8",emoji:"🌑",meteors:true},
 {id:"singularity",name:"SINGULARITÄT",end:1100,gravity:1.05,jump:-17,skyTop:"#090018",skyBottom:"#4b176c",ground:"#21102e",grass:"#e08cff",emoji:"🌀",meteors:true},
 {id:"darkstar",name:"DUNKELSTERN",end:1200,gravity:.88,jump:-16,skyTop:"#08080e",skyBottom:"#3b172b",ground:"#25101c",grass:"#ff5a9e",emoji:"🌑",meteors:true},
-{id:"whitehole",name:"WEISSES LOCH",end:1400,gravity:1.2,jump:-18,skyTop:"#e9f4ff",skyBottom:"#8e9dc9",ground:"#343b66",grass:"#ffffff",emoji:"⚪",meteors:true}
+{id:"titan",name:"TITAN",end:1050,gravity:1.12,jump:-17,skyTop:"#241b32",skyBottom:"#9b795e",ground:"#59483d",grass:"#e2b77b",emoji:"🪐",meteors:true},
+{id:"quasar",name:"QUASAR",end:1100,gravity:.72,jump:-15,skyTop:"#13052c",skyBottom:"#7136a8",ground:"#271348",grass:"#d68cff",emoji:"🌌",meteors:true},
+{id:"antimatter",name:"ANTIMATERIE",end:1150,gravity:1.18,jump:-17.5,skyTop:"#080b1b",skyBottom:"#3b2b70",ground:"#17152f",grass:"#9f8cff",emoji:"🧪",meteors:true},
+{id:"eventhorizon",name:"EREIGNISHORIZONT",end:1200,gravity:1.28,jump:-18,skyTop:"#030208",skyBottom:"#382052",ground:"#100b1b",grass:"#c17aff",emoji:"🕳️",meteors:true},
+{id:"photonstorm",name:"PHOTONENSTURM",end:1250,gravity:.92,jump:-16.5,skyTop:"#09243a",skyBottom:"#277ca5",ground:"#12374d",grass:"#80eaff",emoji:"⚡",meteors:true},
+{id:"godstar",name:"GOTTESSTERN",end:1300,gravity:1.35,jump:-19,skyTop:"#251b08",skyBottom:"#b58b37",ground:"#51401a",grass:"#fff0a6",emoji:"✨",meteors:true},
+{id:"whitehole",name:"WEISSES LOCH",end:1400,gravity:1.5,jump:-20,skyTop:"#e9f4ff",skyBottom:"#8e9dc9",ground:"#343b66",grass:"#ffffff",emoji:"⚪",meteors:true}
 ];
 
 /* SOUND */
@@ -389,7 +395,7 @@ const achList=[
 {id:"half",icon:"🪐",name:"Halbzeit",desc:"Erreiche Uranus",reward:400,check:()=>unlockedPlanet>=6},
 {id:"blackhole",icon:"🕳️",name:"Ereignishorizont",desc:"Erreiche das Schwarze Loch",reward:1000,check:()=>unlockedPlanet>=11},
 {id:"whitehole",icon:"⚪",name:"Jenseits der Sterne",desc:"Erreiche das Weiße Loch",reward:2000,check:()=>unlockedPlanet>=planets.length-1},
-{id:"boss",icon:"👤",name:"Schattenbezwinger",desc:"Besiege den dunklen Avatar",reward:5000,check:()=>bossDefeated},
+{id:"boss",icon:"👤",name:"Bezwinger des letzten Menschen",desc:"Besiege den letzten Menschen",reward:5000,check:()=>bossDefeated},
 {id:"journey",icon:"🚀",name:"Galaxie-Bezwinger",desc:"Schaffe die ganze Reise",reward:2500,check:()=>stats.journeys>=1},
 {id:"combo10",icon:"🔥",name:"Feuer frei",desc:"Erreiche eine 10er-Combo",reward:200,check:()=>stats.maxCombo>=10},
 {id:"boxes10",icon:"📦",name:"Kistenknacker",desc:"Öffne 10 Bonus-Kisten im Lauf",reward:200,check:()=>stats.boxes>=10},
@@ -486,7 +492,6 @@ $("gameoverTitle").textContent="GALAXIE GERETTET!";
 $("finalScore").textContent="Du hast alle "+planets.length+" Planeten und den Boss geschafft!";
 $("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover").classList.remove("hidden");
 }
-
 function startBossFight(){
 state="playing";
 bossDefeated=false;
@@ -651,6 +656,7 @@ ctx.restore();
 }
 }
 
+
 function jump(){
 if(state!=="playing"||!player)return;
 if(player.onGround){player.vy=currentPlanet().jump;player.onGround=false;chronosAirJumpUsed=false;sfx(420,.12,"square",.04,300);return;}
@@ -679,7 +685,7 @@ function absorbHit(){
 if(power.shield>0){power.shield=0;safeRespawn();player.vy=-9;player.onGround=false;burst(player.x+18,player.y+25,"#7fd8ff");showMessage("🛡️ SCHILD ZERBROCHEN!");sfx(200,.2,"sawtooth",.05,-100);return true;}
 if((aura==="phoenix"||aura==="frost")&&!phoenixShieldUsed){
 phoenixShieldUsed=true;safeRespawn();player.vy=-9;player.onGround=false;
-burst(player.x+18,player.y+25,"#ff8b38");showMessage(aura==="frost"?"EIS-SCHILD!":"PHÖNIX-SCHILD!");return true;
+burst(player.x+18,player.y+25,auraColor());showMessage(aura==="frost"?"EIS-SCHILD!":"PHÖNIX-SCHILD!");return true;
 }
 if(["guardian","aurora","quantum","whitehole"].includes(aura)&&!auraShieldUsed){auraShieldUsed=true;safeRespawn();player.vy=-9;player.onGround=false;burst(player.x+18,player.y+25,auraColor());showMessage("AURA-SCHUTZ!");return true;}
 return false;
@@ -749,7 +755,7 @@ if(sx<player.x+player.w&&sx+p.w>player.x){
 if(player.vy>=0&&oldBottom<=ground+2&&player.y+player.h>=ground){player.y=ground-player.h;player.vy=0;standing=true;}
 }
 }
-player.onGround=standing;if(player.onGround){chronosAirJumpUsed=false;auraAirJumpUsed=false;}
+player.onGround=standing;if(player.onGround)chronosAirJumpUsed=false;
 if(player.y>H+100){if(absorbHit())return;if(trySantaRevive())return;gameOver();return;}
 nearObject=null;
 for(const o of objects){
@@ -1018,7 +1024,7 @@ ctx.restore();
 }
 
 /* Cyber / Schutzschild */
-if(santaInvuln>0||power.shield>0||(aura==="phoenix"||aura==="frost")&&!phoenixShieldUsed||["guardian","aurora","quantum","whitehole"].includes(aura)&&!auraShieldUsed){
+if(santaInvuln>0||power.shield>0||(aura==="phoenix"||aura==="frost"||["guardian","aurora","quantum","whitehole"].includes(aura))&&!auraShieldUsed){
 ctx.save();ctx.globalAlpha=.25+Math.sin(t*12)*.1;
 ctx.strokeStyle=santaInvuln>0?"#ffe7a3":power.shield>0?"#7fd8ff":auraColor();ctx.lineWidth=4;
 ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,32,44,0,0,Math.PI*2);ctx.stroke();ctx.restore();
