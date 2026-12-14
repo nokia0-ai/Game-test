@@ -92,6 +92,10 @@ h2{margin:8px 0;color:#ffe4a0}
 .planetGrid button span{display:block;font-size:26px}
 .planetGrid button:disabled{opacity:.35;cursor:not-allowed}
 .planetSection{grid-column:1/-1;margin:8px 0 0;padding:9px 10px;text-align:left;border-bottom:1px solid #7185ad;color:#ffe4a0;font-size:12px;font-weight:bold;letter-spacing:1px}
+.storyPanel{z-index:80;background:#050817eF}
+.storyCard{width:min(560px,100%);border:1px solid #9b79d8;background:radial-gradient(circle at 50% 10%,#302347,#101326 72%);box-shadow:0 0 45px #8e55ff45}
+.storyKicker{color:#c6a9ff;font-size:12px;font-weight:bold;letter-spacing:3px}
+.storyText{color:#edf0ff;line-height:1.7;white-space:pre-line;text-align:left}
 .ach{display:flex;gap:10px;align-items:center;text-align:left;background:#263453;border:1px solid #485b83;border-radius:12px;padding:10px;margin:6px 0}
 .ach.done{border-color:#65e6a8;background:#1f4a42}
 .ach div:first-child{font-size:28px}
@@ -216,6 +220,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="card"><div style="font-size:64px">🚀</div><h1 id="transitionTitle">MOND</h1><p id="transitionSub">Planet wird erreicht ...</p></div>
 </div>
 
+<div id="storyPanel" class="panel storyPanel hidden" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+<div class="card storyCard">
+<p id="storyKicker" class="storyKicker">COIN RUSH · STORY</p>
+<h1 id="storyTitle">DIE REISE</h1>
+<p id="storyText" class="storyText"></p>
+<button id="storyContinue" style="width:100%">WEITER</button>
+</div>
+</div>
+
 <div id="gameover" class="panel hidden">
 <div class="card"><h1 id="gameoverTitle">GAME OVER</h1><h2 id="finalScore">0 m</h2><p id="finalCoins">0 Coins gesammelt</p><button id="restart" style="width:100%">NOCH EINMAL</button><br><br><button id="backMenu">HAUPTMENÜ</button></div>
 </div>
@@ -281,9 +294,11 @@ for(const k in stats)stats[k]=finite(stats[k]);
 let combo=0,comboTimer=0,power={magnet:0,shield:0,double:0},shopOpen=false;
 let auraCooldown=0,auraBuffTimer=0,auraBuffType="",auraShieldUsed=false,auraAirJumpUsed=false;
 let bossDefeated=saved.bossDefeated===true,darkLord=null;
+let defeatedBosses=Array.isArray(saved.defeatedBosses)?[...new Set(saved.defeatedBosses.filter(x=>typeof x==="string"))]:(bossDefeated?["darkLord"]:[]);
+let storyContinueAction=null;
 
 function save(){
-try{localStorage.setItem("coinRushSave",JSON.stringify({coins,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,bossDefeated,achievements,stats}));}catch(e){}
+try{localStorage.setItem("coinRushSave",JSON.stringify({coins,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,bossDefeated,defeatedBosses,achievements,stats}));}catch(e){}
 }
 
 const rarityNames={common:"GEWÖHNLICH",rare:"SELTEN",epic:"EPISCH",legendary:"LEGENDÄR",mythic:"MYTHISCH",divine:"GÖTTLICH"};
@@ -401,6 +416,19 @@ const planets=[
 ];
 
 const bossPlanetIndex=planets.findIndex(p=>p.id==="whitehole");
+const bossEncounters=[
+{id:"darkLord",name:"DUNKLER LORD",planetIndex:bossPlanetIndex,style:"shadow",attacks:3,hitsAllowed:3,warning:1.4,lungeSpeed:700,
+introTitle:"DAS GEFÄNGNIS DES LORDS",intro:"Am Weißen Loch zerreißt der Himmel. Ein dunkler Lord stürzt aus dem Riss und stellt sich dir in den Weg.\n\n„Ich bewache nicht das Ende“, sagt er. „Ich bewache das, was dahinter wartet.“\n\nWeiche seinen drei Anstürmen aus. Wenn er erschöpft ist, locke ihn in die Grube.",
+outroTitle:"DAS ERSTE SIEGEL",outro:"Der Dunkle Lord fällt in die Grube. Zurück bleibt ein leuchtendes Fragment.\n\nIn der Erinnerung des Lords siehst du eine Gestalt aus Sternenstaub: die Leerenkönigin. Sie hat die Welten hinter dem Weißen Loch verdunkelt.\n\nDas Fragment zeigt den Weg zu den Alten Ruinen."},
+{id:"voidQueen",name:"LEERENKÖNIGIN",planetIndex:bossPlanetIndex+12,style:"queen",attacks:4,hitsAllowed:3,warning:1.25,lungeSpeed:820,
+introTitle:"DIE KÖNIGIN DER LEERE",intro:"In den Alten Ruinen wartet die Leerenkönigin. Das Fragment des Lords beginnt zu leuchten.\n\n„Du hast mein Siegel gebrochen“, flüstert sie. „Doch der Kosmische Wächter hält den Thron. Er wird jedes Licht verschlingen.“\n\nWeiche vier Angriffen aus. Danach kannst du sie in die Grube locken.",
+outroTitle:"DER WEG ZUM THRON",outro:"Die Leerenkönigin löst sich in Sternenstaub auf. Ihr Fragment verbindet sich mit dem ersten.\n\nZusammen zeigen sie, dass der Kosmische Wächter die Galaxie nicht zerstören will: Er hält sie in einer Zeitschleife gefangen, um das Ende aller Sterne aufzuhalten.\n\nAm Kosmischen Thron musst du entscheiden, ob die Galaxie wieder frei sein darf."},
+{id:"cosmicWarden",name:"KOSMISCHER WÄCHTER",planetIndex:planets.length-1,style:"warden",attacks:5,hitsAllowed:3,warning:1.1,lungeSpeed:900,
+introTitle:"DAS ENDE DER ZEITSCHLEIFE",intro:"Der Kosmische Wächter erhebt sich über dem Thron. Hinter ihm wirbeln die Erinnerungen aller besuchten Welten.\n\n„Wenn ich falle, endet die Schleife“, sagt er. „Aber auch der Schutz der Galaxie.“\n\nDu bist so weit gekommen, weil alle drei Fragmente dich hierhergeführt haben. Weiche seinen fünf Anstürmen aus und beende den Kreislauf.",
+outroTitle:"EINE NEUE GALAXIE",outro:"Der Wächter sinkt in die Grube. Die Zeitschleife zerbricht, und die Sterne beginnen sich wieder zu bewegen.\n\nDie Leerenkönigin und der Dunkle Lord erscheinen als Lichtbilder. Sie waren Gefangene des Wächters – und nun sind alle Welten frei.\n\nDeine Reise ist geschafft. Die Galaxie gehört wieder ihren Bewohnern."}
+];
+function bossAtPlanet(index){return bossEncounters.find(b=>b.planetIndex===index)||null;}
+function isBossDefeated(id){return defeatedBosses.includes(id);}
 
 /* SOUND */
 let audioCtx=null;
@@ -422,6 +450,8 @@ const achList=[
 {id:"blackhole",icon:"🕳️",name:"Ereignishorizont",desc:"Erreiche das Schwarze Loch",reward:1000,check:()=>unlockedPlanet>=11},
 {id:"whitehole",icon:"⚪",name:"Jenseits der Sterne",desc:"Erreiche das Weiße Loch",reward:2000,check:()=>unlockedPlanet>=bossPlanetIndex},
 {id:"boss",icon:"👤",name:"Bezwinger des letzten Menschen",desc:"Besiege den letzten Menschen",reward:5000,check:()=>bossDefeated},
+{id:"voidQueen",icon:"👑",name:"Königin der Leere",desc:"Besiege die Leerenkönigin",reward:7500,check:()=>isBossDefeated("voidQueen")},
+{id:"cosmicWarden",icon:"✨",name:"Ende der Zeitschleife",desc:"Besiege den Kosmischen Wächter",reward:10000,check:()=>isBossDefeated("cosmicWarden")},
 {id:"journey",icon:"🚀",name:"Galaxie-Bezwinger",desc:"Schaffe die ganze Reise",reward:2500,check:()=>stats.journeys>=1},
 {id:"combo10",icon:"🔥",name:"Feuer frei",desc:"Erreiche eine 10er-Combo",reward:200,check:()=>stats.maxCombo>=10},
 {id:"boxes10",icon:"📦",name:"Kistenknacker",desc:"Öffne 10 Bonus-Kisten im Lauf",reward:200,check:()=>stats.boxes>=10},
@@ -481,6 +511,21 @@ function comboBonus(){return 1+Math.min(combo,20)*.05;}
 function showMessage(t){
 $("message").textContent=t;$("message").style.display="block";messageTimer=1.5;
 }
+function showStory(title,text,onContinue){
+$("storyTitle").textContent=title;
+$("storyText").textContent=text;
+storyContinueAction=onContinue;
+state="story";
+$("hud").classList.add("hidden");$("controls").classList.add("hidden");
+$("storyPanel").classList.remove("hidden");
+}
+function continueStory(){
+if($("storyPanel").classList.contains("hidden"))return;
+$("storyPanel").classList.add("hidden");
+const next=storyContinueAction;
+storyContinueAction=null;
+if(next)next();
+}
 
 function generateWorld(){
 objects=[];platforms=[];particles=[];nearObject=null;
@@ -502,11 +547,11 @@ if(currentPlanet().meteors){for(let x=900;x<len;x+=700+Math.random()*900)objects
 
 function startGame(){
 if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=null;}
-planetIndex=startPlanet;darkLord=null;phoenixShieldUsed=false;auraShieldUsed=false;auraAirJumpUsed=false;auraCooldown=0;auraBuffTimer=0;combo=0;comboTimer=0;power={magnet:0,shield:0,double:0};if(document.activeElement)document.activeElement.blur();stats.runs++;save();chronosAirJumpUsed=false;toxicShieldUsed=false;santaInvuln=0;cyberBoostTimer=0;cyberBoostCooldown=0;
+planetIndex=startPlanet;darkLord=null;storyContinueAction=null;phoenixShieldUsed=false;auraShieldUsed=false;auraAirJumpUsed=false;auraCooldown=0;auraBuffTimer=0;combo=0;comboTimer=0;power={magnet:0,shield:0,double:0};if(document.activeElement)document.activeElement.blur();stats.runs++;save();chronosAirJumpUsed=false;toxicShieldUsed=false;santaInvuln=0;cyberBoostTimer=0;cyberBoostCooldown=0;
 state="playing";worldX=0;speed=5;runCoins=0;
 player={x:120,y:ground-55,w:36,h:55,vy:0,onGround:true};
 generateWorld();$("purchaseFlash").classList.remove("show");
-["menu","gameover","transition","pausePanel"].forEach(id=>$(id).classList.add("hidden"));
+["menu","gameover","transition","pausePanel","storyPanel"].forEach(id=>$(id).classList.add("hidden"));
 $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");updateHUD();
 }
 
@@ -522,15 +567,21 @@ state="transition";save();updateHUD();
 }
 
 function finishJourney(){
-if(!bossDefeated&&planetIndex===bossPlanetIndex){startBossFight();return;}
+const boss=bossAtPlanet(planetIndex);
+if(boss&&!isBossDefeated(boss.id)){startBossFight(boss.id);return;}
 if(planetIndex<planets.length-1){beginNextPlanet();return;}
 state="over";if(startPlanet===0)stats.journeys++;highscore=Math.max(highscore,Math.floor(worldX/10));save();checkAchievements();sfx(523,.4,"triangle",.07,500);
 $("hud").classList.add("hidden");$("controls").classList.add("hidden");$("combo").style.display="none";$("powerHud").innerHTML="";
 $("gameoverTitle").textContent="GALAXIE GERETTET!";
-$("finalScore").textContent="Du hast alle "+planets.length+" Planeten und den Boss geschafft!";
+$("finalScore").textContent="Alle "+planets.length+" Planeten und drei Bosse geschafft!";
 $("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover").classList.remove("hidden");
 }
-function startBossFight(){
+function startBossFight(bossId){
+const boss=bossEncounters.find(item=>item.id===bossId);
+if(!boss||isBossDefeated(boss.id))return;
+showStory(boss.introTitle,boss.intro,()=>launchBossFight(boss));
+}
+function launchBossFight(boss){
 state="playing";
 
 worldX=currentPlanet().end*10;
@@ -541,7 +592,11 @@ nearObject=null;
 player.y=ground-player.h;
 player.vy=0;
 player.onGround=true;
+ $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");
 darkLord={
+id:boss.id,
+name:boss.name,
+style:boss.style,
 x:W-170,
 y:-160,
 w:75,
@@ -550,15 +605,19 @@ phase:"fall",
 attackStep:"warn",
 timer:0,
 attacks:0,
+requiredAttacks:boss.attacks,
+warning:boss.warning,
+lungeSpeed:boss.lungeSpeed,
 hits:0,
+hitsAllowed:boss.hitsAllowed,
 pitX:0
 };
 
-showMessage("Eine dunkle Gestalt nähert sich ...");
+showMessage(boss.name+" nähert sich ...");
 }
 
 function updateDarkLord(dt){
-if(!darkLord||bossDefeated)return;
+if(!darkLord||isBossDefeated(darkLord.id))return;
 
 const lord=darkLord;
 const f=dt*60;
@@ -613,7 +672,7 @@ showMessage("ACHTUNG! Springe, wenn der Lord anstürmt!");
 
 else if(lord.phase==="attack"){
 if(lord.attackStep==="warn"){
-if(lord.timer>1.4){
+if(lord.timer>lord.warning){
 lord.attackStep="windup";
 lord.timer=0;
 showMessage("Der Lord holt aus! Mach dich bereit.");
@@ -627,14 +686,14 @@ showMessage("JETZT SPRINGEN!");
 }
 }else{
 const previousX=lord.x;
-lord.x-=700*dt;
+lord.x-=lord.lungeSpeed*dt;
 
 const crossedPlayer=lord.x<=player.x+player.w&&previousX+lord.w>=player.x;
 const verticalHit=player.y+player.h>lord.y+lord.h-45&&player.y<lord.y+lord.h-10;
 if(crossedPlayer&&verticalHit){
 if(!absorbHit())lord.hits++;
-if(lord.hits>=3){
-showMessage("Der Lord hat dich dreimal erwischt!");
+if(lord.hits>=lord.hitsAllowed){
+showMessage(lord.name+" hat dich zu oft getroffen!");
 gameOver();
 return;
 }
@@ -643,13 +702,13 @@ return;
 if(crossedPlayer||lord.x+lord.w<player.x){
 lord.attacks++;
 lord.timer=0;
-if(lord.attacks>=3){
+if(lord.attacks>=lord.requiredAttacks){
 lord.phase="tired";
-showMessage("Der Lord ist erschöpft! Locke ihn zur Grube.");
+showMessage(lord.name+" ist erschöpft! Locke ihn zur Grube.");
 }else{
 lord.attackStep="warn";
 lord.x=player.x+230;
-showMessage(`Ausgewichen! Angriff ${lord.attacks+1} von 3 – bereitmachen!`);
+showMessage(`Ausgewichen! Angriff ${lord.attacks+1} von ${lord.requiredAttacks} – bereitmachen!`);
 }
 }
 }
@@ -672,16 +731,21 @@ lord.x-=240*dt;
 lord.y+=420*dt;
 
 if(lord.y>ground+lord.h){
-bossDefeated=true;
-coins+=5000;
-runCoins+=5000;
-unlockedPlanet=Math.max(unlockedPlanet,bossPlanetIndex+1);
+const boss=bossEncounters.find(item=>item.id===lord.id);
+if(!boss)return;
+if(!defeatedBosses.includes(boss.id))defeatedBosses.push(boss.id);
+if(boss.id==="darkLord")bossDefeated=true;
+coins+=boss.id==="darkLord"?5000:boss.id==="voidQueen"?7500:10000;
+runCoins+=boss.id==="darkLord"?5000:boss.id==="voidQueen"?7500:10000;
+unlockedPlanet=Math.max(unlockedPlanet,boss.planetIndex+1);
 save();
 checkAchievements();
-
 darkLord=null;
-showMessage("DER DUNKLE LORD IST BESIEGT! +5.000 COINS");
-beginNextPlanet();
+showMessage(boss.name+" BESIEGT!");
+showStory(boss.outroTitle,boss.outro,()=>{
+if(planetIndex<planets.length-1)beginNextPlanet();
+else finishJourney();
+});
 }
 }
 }
@@ -691,24 +755,38 @@ function drawDarkLord(){
 if(!darkLord)return;
 
 const lord=darkLord;
+const glow=lord.style==="queen"?"#ff63de":lord.style==="warden"?"#ffe37a":"#9c55ff";
 
 ctx.save();
 
-ctx.shadowColor="#9c55ff";
-ctx.shadowBlur=25;
+ctx.shadowColor=glow;
+ctx.shadowBlur=28;
 
-ctx.fillStyle="#090713";
+if(lord.style==="queen"){
+ctx.fillStyle="#16091e";
+ctx.beginPath();ctx.ellipse(lord.x+lord.w/2,lord.y+lord.h*.28,34,37,0,0,Math.PI*2);ctx.fill();
+ctx.beginPath();ctx.moveTo(lord.x+lord.w/2,lord.y+lord.h*.45);ctx.lineTo(lord.x+lord.w+12,lord.y+lord.h);ctx.lineTo(lord.x-12,lord.y+lord.h);ctx.closePath();ctx.fill();
+ctx.strokeStyle=glow;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lord.x+13,lord.y+12);ctx.lineTo(lord.x+4,lord.y-1);ctx.lineTo(lord.x+27,lord.y+9);ctx.lineTo(lord.x+38,lord.y-7);ctx.lineTo(lord.x+49,lord.y+9);ctx.lineTo(lord.x+70,lord.y-1);ctx.lineTo(lord.x+61,lord.y+12);ctx.stroke();
+}else{
+ctx.fillStyle=lord.style==="warden"?"#171308":"#090713";
 ctx.beginPath();
 ctx.roundRect(lord.x,lord.y,lord.w,lord.h,18);
 ctx.fill();
+if(lord.style==="warden"){
+ctx.strokeStyle=glow;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(lord.x+lord.w/2,lord.y+lord.h/2,lord.w*.78,lord.h*.48,Date.now()/900,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle=glow;ctx.beginPath();ctx.moveTo(lord.x+lord.w/2,lord.y-18);ctx.lineTo(lord.x+lord.w/2-9,lord.y+2);ctx.lineTo(lord.x+lord.w/2+9,lord.y+2);ctx.closePath();ctx.fill();
+}
+}
 
-ctx.fillStyle="#b98cff";
+ctx.fillStyle=glow;
 ctx.shadowBlur=15;
 ctx.fillRect(lord.x+17,lord.y+32,12,5);
 ctx.fillRect(lord.x+47,lord.y+32,12,5);
 
-ctx.fillStyle="#171025";
+if(lord.style!=="queen"){
+ctx.fillStyle=lord.style==="warden"?"#30270e":"#171025";
 ctx.fillRect(lord.x+10,lord.y+65,55,60);
+}
 
 ctx.restore();
 
@@ -862,9 +940,11 @@ particles=particles.filter(p=>p.life>0);
 updateHUD();
 if(worldX/10>=planet.end){
 highscore=Math.max(highscore,Math.floor(worldX/10));
-const nextUnlocked=planetIndex===bossPlanetIndex&&!bossDefeated?planetIndex:Math.min(planets.length-1,planetIndex+1);
+const boss=bossAtPlanet(planetIndex);
+const needsBoss=boss&&!isBossDefeated(boss.id);
+const nextUnlocked=needsBoss?planetIndex:Math.min(planets.length-1,planetIndex+1);
 unlockedPlanet=Math.max(unlockedPlanet,nextUnlocked);save();
-if(planetIndex===bossPlanetIndex&&!bossDefeated){finishJourney();}
+if(needsBoss){finishJourney();}
 else if(planetIndex<planets.length-1){beginNextPlanet();}
 else{finishJourney();}
 }
@@ -1445,6 +1525,7 @@ $("auraCrate").onclick=()=>openCrate("aura");
 $("accessoryCrate").onclick=()=>openCrate("accessory");
 $("rewardClose").onclick=closeReward;
 $("closeInventory").onclick=()=>$("inventory").classList.add("hidden");
+$("storyContinue").onclick=continueStory;
 $("backMenu").onclick=()=>{
 state="menu";$("gameover").classList.add("hidden");
 $("transition").classList.add("hidden");$("menu").classList.remove("hidden");updateHUD();
