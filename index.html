@@ -97,16 +97,6 @@ h2{margin:8px 0;color:#ffe4a0}
 .ach small{color:#bdc8e4}
 @media(max-width:600px){#hud{flex-wrap:wrap;gap:5px}#coins,#planetHud{padding:8px;font-size:12px}#hudRight{margin-left:auto}#hudRight button{padding:8px;font-size:12px}#planetHud{order:3;width:100%;text-align:center}#combo,#powerHud{top:94px}#message{top:132px}#controls{padding:0 14px;bottom:max(20px,env(safe-area-inset-bottom))}}
 button:disabled{opacity:.5;cursor:not-allowed}
-.bossAvatar{position:relative;margin:12px auto 18px;width:130px;height:150px;display:grid;place-items:center}
-.bossAura{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#a66cff66,#17102400 70%);box-shadow:0 0 35px #8e55ff}
-.bossBody{position:relative;width:65px;height:115px;filter:drop-shadow(0 0 12px #a66cff)}
-.bossHead{position:absolute;top:0;left:15px;width:38px;height:42px;border-radius:48% 48% 42% 42%;background:linear-gradient(130deg,#4c4269,#090912);border:1px solid #bca3ff}
-.bossTorso{position:absolute;top:48px;left:5px;width:58px;height:65px;border-radius:18px 18px 8px 8px;background:linear-gradient(120deg,#44375f,#080910);border:1px solid #8e75bd}
-.bossEyes{position:absolute;top:18px;left:23px;width:7px;height:4px;background:#d9c5ff;box-shadow:15px 0 #d9c5ff,0 0 9px #c59aff,15px 0 9px #c59aff}
-.healthTrack{height:12px;background:#38243e;border-radius:20px;overflow:hidden}
-.healthFill{height:100%;width:100%;background:linear-gradient(90deg,#9b5bff,#f08cff);transition:width .25s}
-.playerHealthTrack{height:10px;background:#26344f;border-radius:20px;overflow:hidden}
-.playerHealthFill{height:100%;width:100%;background:linear-gradient(90deg,#55e6a5,#a8ffcb);transition:width .25s}
 </style>
 </head>
 <body>
@@ -225,19 +215,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="card"><div style="font-size:64px">🚀</div><h1 id="transitionTitle">MOND</h1><p id="transitionSub">Planet wird erreicht ...</p></div>
 </div>
 
-<div id="bossPanel" class="panel hidden">
-<div class="card" style="border:2px solid #9b79d8;background:radial-gradient(circle at 50% 20%,#39204f,#101326 70%);width:min(520px,100%)">
-<p class="sub" style="letter-spacing:3px">LETZTER KAMPF · WHITE HOLE</p>
-<div class="bossAvatar"><div class="bossAura"></div><div class="bossBody"><div class="bossHead"></div><div class="bossTorso"></div><div class="bossEyes"></div></div></div>
-<h2>DER DUNKLE AVATAR</h2><p class="sub">Ein Schatten-Gegner mit einer dunklen Aura. Besiege ihn, um COIN RUSH abzuschließen.</p>
-<p>Boss-Leben: <b id="bossHP">10 / 10</b></p><div class="healthTrack"><div id="bossHealthFill" class="healthFill"></div></div>
-<p>Deine Herzen: <b id="bossPlayerHP">5 / 5</b></p><div class="playerHealthTrack"><div id="bossPlayerFill" class="playerHealthFill"></div></div>
-<p id="bossStatus" class="sub">Wähle deinen nächsten Zug.</p>
-<div class="menuButtons"><button id="bossAttackButton">⚔️ ANGREIFEN</button><button id="bossDodgeButton" class="smallButton">🛡️ AUSWEICHEN</button></div>
-<button id="bossRetryButton" class="smallButton hidden" style="width:100%;margin-top:8px">NOCH EINMAL VERSUCHEN</button>
-<button id="bossContinueButton" class="hidden" style="width:100%;margin-top:8px">SIEG – WEITER</button>
-</div></div>
-
 <div id="gameover" class="panel hidden">
 <div class="card"><h1 id="gameoverTitle">GAME OVER</h1><h2 id="finalScore">0 m</h2><p id="finalCoins">0 Coins gesammelt</p><button id="restart" style="width:100%">NOCH EINMAL</button><br><br><button id="backMenu">HAUPTMENÜ</button></div>
 </div>
@@ -302,7 +279,7 @@ let stats=Object.assign({runs:0,totalCoins:0,boxes:0,powerups:0,maxCombo:0,plane
 for(const k in stats)stats[k]=finite(stats[k]);
 let combo=0,comboTimer=0,power={magnet:0,shield:0,double:0},shopOpen=false;
 let auraCooldown=0,auraBuffTimer=0,auraBuffType="",auraShieldUsed=false,auraAirJumpUsed=false;
-let bossHP=10,bossPlayerHP=5,bossDodging=false,bossTurn=0,bossDefeated=false;
+let bossDefeated=false,darkLord=null;
 
 function save(){
 try{localStorage.setItem("coinRushSave",JSON.stringify({coins,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,achievements,stats}));}catch(e){}
@@ -482,11 +459,11 @@ if(currentPlanet().meteors){for(let x=900;x<len;x+=700+Math.random()*900)objects
 
 function startGame(){
 if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=null;}
-planetIndex=startPlanet;bossDefeated=false;phoenixShieldUsed=false;auraShieldUsed=false;auraAirJumpUsed=false;auraCooldown=0;auraBuffTimer=0;combo=0;comboTimer=0;power={magnet:0,shield:0,double:0};if(document.activeElement)document.activeElement.blur();stats.runs++;save();chronosAirJumpUsed=false;toxicShieldUsed=false;santaInvuln=0;cyberBoostTimer=0;cyberBoostCooldown=0;
+planetIndex=startPlanet;bossDefeated=false;darkLord=null;phoenixShieldUsed=false;auraShieldUsed=false;auraAirJumpUsed=false;auraCooldown=0;auraBuffTimer=0;combo=0;comboTimer=0;power={magnet:0,shield:0,double:0};if(document.activeElement)document.activeElement.blur();stats.runs++;save();chronosAirJumpUsed=false;toxicShieldUsed=false;santaInvuln=0;cyberBoostTimer=0;cyberBoostCooldown=0;
 state="playing";worldX=0;speed=5;runCoins=0;
 player={x:120,y:ground-55,w:36,h:55,vy:0,onGround:true};
 generateWorld();$("purchaseFlash").classList.remove("show");
-["menu","gameover","transition","pausePanel","bossPanel"].forEach(id=>$(id).classList.add("hidden"));
+["menu","gameover","transition","pausePanel"].forEach(id=>$(id).classList.add("hidden"));
 $("hud").classList.remove("hidden");$("controls").classList.remove("hidden");updateHUD();
 }
 
@@ -511,31 +488,168 @@ $("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover"
 }
 
 function startBossFight(){
-state="boss";bossHP=10;bossPlayerHP=5;bossDodging=false;bossTurn=0;
-$("hud").classList.add("hidden");$("controls").classList.add("hidden");$("combo").style.display="none";$("powerHud").innerHTML="";
-$("bossPanel").classList.remove("hidden");$("bossStatus").textContent="Wähle deinen nächsten Zug.";
-$("bossAttackButton").disabled=false;$("bossDodgeButton").disabled=false;
-$("bossRetryButton").classList.add("hidden");$("bossContinueButton").classList.add("hidden");updateBossUI();
+state="playing";
+bossDefeated=false;
+
+worldX=currentPlanet().end*10;
+player.y=ground-player.h;
+player.vy=0;
+player.onGround=true;
+darkLord={
+x:W-170,
+y:-160,
+w:75,
+h:125,
+phase:"fall",
+timer:0,
+attacks:0,
+exhausted:false,
+pitX:W+450
+};
+
+showMessage("Eine dunkle Gestalt nähert sich ...");
 }
-function updateBossUI(){
-$("bossHP").textContent=bossHP+" / 10";$("bossPlayerHP").textContent=bossPlayerHP+" / 5";
-$("bossHealthFill").style.width=(bossHP/10*100)+"%";$("bossPlayerFill").style.width=(bossPlayerHP/5*100)+"%";
+
+function updateDarkLord(dt){
+if(!darkLord||bossDefeated)return;
+
+const lord=darkLord;
+const f=dt*60;
+const planet=currentPlanet();
+const oldBottom=player.y+player.h;
+player.vy+=planet.gravity*f;
+player.y+=player.vy*f;
+player.onGround=false;
+if(player.vy>=0&&oldBottom<=ground+2&&player.y+player.h>=ground&&platforms.some(p=>{
+const x=p.x-worldX+player.x;
+return x<player.x+player.w&&x+p.w>player.x;
+})){
+player.y=ground-player.h;
+player.vy=0;
+player.onGround=true;
+chronosAirJumpUsed=false;
+auraAirJumpUsed=false;
 }
-function bossAttack(dealDamage=true){
-if(state!=="boss")return;
-bossTurn++;
-if(dealDamage){const damage=aura==="whitehole"?2:aura==="fire"||aura==="dragon"?2:1;bossHP=Math.max(0,bossHP-damage);burst(W*.5,H*.35,"#a78bfa");sfx(720,.12,"triangle",.06,180);}
-if(bossHP<=0){bossDefeated=true;coins+=5000;runCoins+=5000;stats.journeys++;save();checkAchievements();$("bossStatus").textContent="Der Schatten-Avatar ist besiegt! +5.000 Coins";$("bossAttackButton").disabled=true;$("bossDodgeButton").disabled=true;$("bossContinueButton").classList.remove("hidden");updateBossUI();return;}
-if(bossDodging){bossDodging=false;$("bossStatus").textContent="Ausgewichen! Der Gegenangriff hat dich verfehlt.";}
-else if(["phoenix","frost","guardian","aurora","quantum","whitehole"].includes(aura)){
-if(!auraShieldUsed){auraShieldUsed=true;$("bossStatus").textContent="Deine Aura blockt den Gegenangriff!";}else{bossPlayerHP--;$("bossStatus").textContent="Der Schatten trifft dich!";}
-}else{bossPlayerHP--;$("bossStatus").textContent="Der Schatten kontert! Du verlierst 1 Herz.";}
-if(bossPlayerHP<=0){$("bossStatus").textContent="Du wurdest besiegt. Du kannst den Bosskampf erneut versuchen.";$("bossAttackButton").disabled=true;$("bossDodgeButton").disabled=true;$("bossRetryButton").classList.remove("hidden");}
-updateBossUI();
+if(player.y>H+100){if(absorbHit())return;gameOver();return;}
+
+lord.timer+=dt;
+
+if(lord.phase==="fall"){
+lord.y+=230*dt;
+
+if(lord.y>=ground-lord.h){
+lord.y=ground-lord.h;
+lord.phase="talk";
+lord.timer=0;
+showMessage("DUNKLER LORD: Du bist weit gekommen. Doch hier endet deine Reise!");
 }
-function bossDodge(){if(state!=="boss")return;bossDodging=true;$("bossStatus").textContent="Du weichst dem Angriff aus!";bossAttack(false);}
-function retryBoss(){bossHP=10;bossPlayerHP=5;bossDodging=false;bossTurn=0;auraShieldUsed=false;$("bossAttackButton").disabled=false;$("bossDodgeButton").disabled=false;$("bossRetryButton").classList.add("hidden");$("bossContinueButton").classList.add("hidden");$("bossStatus").textContent="Wähle deinen nächsten Zug.";updateBossUI();}
-function leaveBoss(){if(!bossDefeated)return;$("bossPanel").classList.add("hidden");state="over";$("gameoverTitle").textContent="GALAXIE GERETTET!";$("finalScore").textContent="Alle Planeten + Boss besiegt!";$("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover").classList.remove("hidden");}
+}
+
+else if(lord.phase==="talk"){
+if(lord.timer>3){
+lord.phase="attack";
+lord.timer=0;
+showMessage("DUNKLER LORD: Jetzt wirst du fallen!");
+}
+}
+
+else if(lord.phase==="attack"){
+lord.x-=260*dt;
+
+if(lord.timer>1.2){
+lord.attacks++;
+lord.timer=0;
+
+if(player.onGround){
+showMessage("Der Lord hat dich erwischt!");
+if(!absorbHit()){
+gameOver();
+return;
+}
+}else{
+showMessage("Du bist ausgewichen!");
+}
+
+lord.x=W-170;
+
+if(lord.attacks>=3){
+lord.phase="tired";
+lord.timer=0;
+lord.exhausted=true;
+showMessage("Der Lord ist erschöpft!");
+}
+}
+}
+
+else if(lord.phase==="tired"){
+if(lord.timer>2){
+lord.phase="pit";
+lord.timer=0;
+lord.pitX=W+350;
+showMessage("Locke den Lord in die Grube!");
+}
+}
+
+else if(lord.phase==="pit"){
+lord.x-=150*dt;
+lord.pitX-=speed*60*dt;
+
+const pitGap=lord.pitX-(lord.x+lord.w);
+if(pitGap>=-lord.w&&pitGap<=60){
+lord.y+=500*dt;
+
+if(lord.y>H){
+bossDefeated=true;
+coins+=5000;
+runCoins+=5000;
+save();
+checkAchievements();
+
+darkLord=null;
+showMessage("DER DUNKLE LORD IST BESIEGT! +5.000 COINS");
+finishJourney();
+}
+}
+}
+}
+
+function drawDarkLord(){
+if(!darkLord)return;
+
+const lord=darkLord;
+
+ctx.save();
+
+ctx.shadowColor="#9c55ff";
+ctx.shadowBlur=25;
+
+ctx.fillStyle="#090713";
+ctx.beginPath();
+ctx.roundRect(lord.x,lord.y,lord.w,lord.h,18);
+ctx.fill();
+
+ctx.fillStyle="#b98cff";
+ctx.shadowBlur=15;
+ctx.fillRect(lord.x+17,lord.y+32,12,5);
+ctx.fillRect(lord.x+47,lord.y+32,12,5);
+
+ctx.fillStyle="#171025";
+ctx.fillRect(lord.x+10,lord.y+65,55,60);
+
+ctx.restore();
+
+if(lord.phase==="pit"){
+ctx.save();
+ctx.fillStyle="#05030c";
+ctx.beginPath();
+ctx.ellipse(lord.pitX,ground+5,65,20,0,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle="#a76cff";
+ctx.lineWidth=3;
+ctx.stroke();
+ctx.restore();
+}
+}
 
 function jump(){
 if(state!=="playing"||!player)return;
@@ -596,6 +710,20 @@ particles.push({x:player.x+Math.random()*player.w,y:player.y+Math.random()*playe
 function update(dt){
 if(state!=="playing"||!player)return;
 const f=dt*60,planet=currentPlanet();
+if(darkLord){
+updateDarkLord(dt);
+
+if(state!=="playing")return;
+
+particles.forEach(p=>{
+p.x+=p.vx*dt*60;
+p.y+=p.vy*dt*60;
+p.life-=.025*dt*60;
+});
+
+particles=particles.filter(p=>p.life>0);
+return;
+}
 auraCooldown=Math.max(0,auraCooldown-dt);auraBuffTimer=Math.max(0,auraBuffTimer-dt);
 const timedAuras={blue:[16,3,"speed"],cometAura:[18,2,"speed"],gold:[20,6,"double"],solar:[18,6,"bonus"],nova:[16,3,"speed"],echo:[15,5,"double"],eclipse:[20,4,"speed"],gravity:[17,7,"magnet"],fire:[14,1,"burn"],dragon:[16,1,"burn"]};
 const cfg=timedAuras[aura];
@@ -996,6 +1124,10 @@ ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
 const topLight=ctx.createLinearGradient(0,0,0,45);
 topLight.addColorStop(0,"#ffffff18");topLight.addColorStop(1,"transparent");
 ctx.fillStyle=topLight;ctx.fillRect(0,0,W,45);
+
+if(darkLord){
+drawDarkLord();
+}
 }
 
 function loop(t){
@@ -1234,8 +1366,6 @@ $("auraCrate").onclick=()=>openCrate("aura");
 $("accessoryCrate").onclick=()=>openCrate("accessory");
 $("rewardClose").onclick=closeReward;
 $("closeInventory").onclick=()=>$("inventory").classList.add("hidden");
-$("bossAttackButton").onclick=bossAttack;$("bossDodgeButton").onclick=bossDodge;$("bossRetryButton").onclick=retryBoss;$("bossContinueButton").onclick=leaveBoss;
-
 $("backMenu").onclick=()=>{
 state="menu";$("gameover").classList.add("hidden");
 $("transition").classList.add("hidden");$("menu").classList.remove("hidden");updateHUD();
