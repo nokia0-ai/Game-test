@@ -32,6 +32,8 @@ h2{margin:8px 0;color:#ffe4a0}
 .adminGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .adminGrid button{font-size:12px;padding:10px 8px}
 .adminCoinInput{width:100%;margin:8px 0;padding:12px;border:1px solid #7185ad;border-radius:12px;background:#10182e;color:white;text-align:center;font-size:16px}
+.adminSelect{width:100%;margin:8px 0;padding:12px;border:1px solid #7185ad;border-radius:12px;background:#10182e;color:white}
+.adminDanger{background:#9b3041!important;color:white!important}
 .crates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
 .crate{background:linear-gradient(145deg,#29375d,#171f3b);border:1px solid #7185ad;border-radius:15px;padding:12px}
 .crateIcon{font-size:42px}
@@ -200,6 +202,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button id="adminUnlockItems">ALLE GEGENSTÄNDE</button>
 <button id="adminUnlockBosses">ALLE BOSSE</button>
 <button id="adminAddCoins">+100.000 COINS</button>
+<button id="adminUnlockAchievements">ALLE ACHIEVEMENTS</button>
+</div>
+<label for="adminScene" class="sub">Boss-/Storyszene ansehen</label>
+<select id="adminScene" class="adminSelect">
+<option value="">Szene auswählen ...</option>
+<option value="darkLord:intro">1 · Dunkler Lord · Intro</option>
+<option value="darkLord:outro">1 · Dunkler Lord · Outro</option>
+<option value="voidQueen:intro">2 · Leerenkönigin · Intro</option>
+<option value="voidQueen:outro">2 · Leerenkönigin · Outro</option>
+<option value="cosmicWarden:intro">3 · Kosmischer Wächter · Intro</option>
+<option value="cosmicWarden:outro">3 · Kosmischer Wächter · Outro</option>
+<option value="returnedWarden:intro">4 · Wächter der Rückkehr · Intro</option>
+<option value="returnedWarden:outro">4 · Wächter der Rückkehr · Outro</option>
+</select>
+<button id="adminPlayScene" style="width:100%">SZENE ÖFFNEN</button>
+<div class="adminGrid">
+<button id="adminResetBosses">BOSSE ZURÜCKSETZEN</button>
+<button id="adminResetStory">STORY ZURÜCKSETZEN</button>
+<button id="adminResetExtras">ACHIEVEMENTS/STREAK</button>
+<button id="adminResetAll" class="adminDanger">VOLLSÄNDIGEN RESET</button>
 </div>
 <p id="adminStatus" class="sub" aria-live="polite"></p>
 <button id="closeAdmin" class="smallButton" style="width:100%">ZURÜCK</button>
@@ -1690,6 +1712,57 @@ $("adminUnlockBosses").onclick=()=>{
 if(!devMode)return;
 defeatedBosses=[...new Set([...defeatedBosses,...bossEncounters.map(x=>x.id)])];
 bossDefeated=true;save();checkAchievements();$("adminStatus").textContent="Alle 4 Bosse als besiegt gespeichert.";
+};
+$("adminUnlockAchievements").onclick=()=>{
+if(!devMode)return;
+achievements=[...new Set([...achievements,...achList.map(x=>x.id)])];
+stats.runs=Math.max(stats.runs,1);stats.totalCoins=Math.max(stats.totalCoins,5000);stats.planets=Math.max(stats.planets,planets.length);stats.journeys=Math.max(stats.journeys,1);
+save();renderAchievements();$("adminStatus").textContent="Alle Achievements freigeschaltet.";
+};
+$("adminPlayScene").onclick=()=>{
+if(!devMode)return;
+const value=$("adminScene").value;if(!value){$("adminStatus").textContent="Bitte zuerst eine Szene auswählen.";return;}
+const [bossId,sceneType]=value.split(":");
+const boss=bossEncounters.find(x=>x.id===bossId);if(!boss)return;
+$("adminPanel").classList.add("hidden");$("menu").classList.add("hidden");$("gameover").classList.add("hidden");
+if(sceneType==="intro"){
+showStory(boss.introTitle,boss.intro,()=>launchBossFight(boss));
+$("adminStatus").textContent=boss.name+" · Intro geöffnet.";
+}else{
+showStory(boss.outroTitle,boss.outro,()=>{$("hud").classList.add("hidden");$("controls").classList.add("hidden");state="menu";$("menu").classList.remove("hidden");updateHUD();});
+$("adminStatus").textContent=boss.name+" · Outro geöffnet.";
+}
+};
+function armReset(button,label,message){
+if(button.dataset.resetArmed==="true"){button.dataset.resetArmed="false";button.textContent=label;return true;}
+button.dataset.resetArmed="true";button.textContent="NOCHMALS DRÜCKEN!";
+$("adminStatus").textContent=message;
+setTimeout(()=>{if(button.dataset.resetArmed==="true"){button.dataset.resetArmed="false";button.textContent=label;}},5000);
+return false;
+}
+$("adminResetBosses").onclick=()=>{
+if(!armReset($("adminResetBosses"),"BOSSE ZURÜCKSETZEN","Nochmals drücken, um alle Boss-Fortschritte zu löschen."))return;
+defeatedBosses=[];bossDefeated=false;darkLord=null;save();checkAchievements();
+$("adminStatus").textContent="Alle Boss-Fortschritte wurden zurückgesetzt.";
+};
+$("adminResetStory").onclick=()=>{
+if(!armReset($("adminResetStory"),"STORY ZURÜCKSETZEN","Nochmals drücken, um Story und Planeten-Fortschritt zurückzusetzen."))return;
+defeatedBosses=[];bossDefeated=false;darkLord=null;planetIndex=0;startPlanet=0;unlockedPlanet=0;
+save();updateHUD();renderPlanetSelect();$("adminStatus").textContent="Story, Planeten-Fortschritt und Bosse wurden zurückgesetzt.";
+};
+$("adminResetExtras").onclick=()=>{
+if(!armReset($("adminResetExtras"),"ACHIEVEMENTS/STREAK","Nochmals drücken, um Achievements, Statistik und Streak zu löschen."))return;
+achievements=[];stats={runs:0,totalCoins:0,boxes:0,powerups:0,maxCombo:0,planets:0,journeys:0};streakDay=0;lastStreakDate="";
+save();renderAchievements();renderStreak();updateHUD();$("adminStatus").textContent="Achievements, Statistik und Streak wurden zurückgesetzt.";
+};
+$("adminResetAll").onclick=()=>{
+if(!armReset($("adminResetAll"),"VOLLSÄNDIGEN RESET","WARNUNG: Nochmals drücken löscht den gesamten lokalen Spielstand, außer den Entwickler-Modus."))return;
+coins=0;highscore=0;unlockedPlanet=0;ownedSkins=["default"];ownedAuras=["none"];ownedAccessories=[];skin="default";aura="none";accessory="none";
+streakDay=0;lastStreakDate="";planetIndex=0;startPlanet=0;achievements=[];redeemedCodes=[];updateGiftClaimed=true;
+defeatedBosses=[];bossDefeated=false;darkLord=null;stats={runs:0,totalCoins:0,boxes:0,powerups:0,maxCombo:0,planets:0,journeys:0};
+try{localStorage.removeItem("coinRushOffers");}catch(e){}
+save();updateHUD();renderPlanetSelect();renderAchievements();renderStreak();renderInventory();renderShopItems();
+$("adminStatus").textContent="Vollständiger Spielstand-Reset abgeschlossen.";
 };
 $("closeStreak").onclick=()=>$("streakPanel").classList.add("hidden");
 $("claimStreak").onclick=claimStreak;
