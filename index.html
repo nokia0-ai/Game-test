@@ -29,6 +29,9 @@ h2{margin:8px 0;color:#ffe4a0}
 .smallButton{font-size:13px;padding:10px 13px;background:#36476d;color:white}
 .codeInput{width:100%;margin:8px 0;padding:13px;border:1px solid #7185ad;border-radius:12px;background:#10182e;color:white;font-size:16px;text-align:center;text-transform:uppercase}
 .codeReward{background:#263453;border:1px solid #485b83;border-radius:12px;padding:10px;margin:8px 0}
+.adminGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.adminGrid button{font-size:12px;padding:10px 8px}
+.adminCoinInput{width:100%;margin:8px 0;padding:12px;border:1px solid #7185ad;border-radius:12px;background:#10182e;color:white;text-align:center;font-size:16px}
 .crates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
 .crate{background:linear-gradient(145deg,#29375d,#171f3b);border:1px solid #7185ad;border-radius:15px;padding:12px}
 .crateIcon{font-size:42px}
@@ -185,6 +188,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </div>
 
+<div id="adminPanel" class="panel hidden">
+<div class="card">
+<h2>🛠️ ENTWICKLER-MODUS</h2>
+<p class="sub">Lokale Admin-Einstellungen für deinen Spielstand.</p>
+<label for="adminCoins" class="sub">Coins setzen</label>
+<input id="adminCoins" class="adminCoinInput" type="number" min="0" max="999999999" value="100000">
+<button id="adminSetCoins" style="width:100%">COINS ÜBERNEHMEN</button>
+<div class="adminGrid">
+<button id="adminUnlockPlanets">ALLE PLANETEN</button>
+<button id="adminUnlockItems">ALLE GEGENSTÄNDE</button>
+<button id="adminUnlockBosses">ALLE BOSSE</button>
+<button id="adminAddCoins">+100.000 COINS</button>
+</div>
+<p id="adminStatus" class="sub" aria-live="polite"></p>
+<button id="closeAdmin" class="smallButton" style="width:100%">ZURÜCK</button>
+</div>
+</div>
+
 <div id="santaDrop">🎅🎁</div>
 
 <div id="shop" class="panel hidden">
@@ -288,6 +309,7 @@ if(!saved||typeof saved!=="object"||Array.isArray(saved))saved={};
 let coins=finite(saved.coins);
 let updateGiftClaimed=saved.updateGiftClaimed===true;
 let redeemedCodes=Array.isArray(saved.redeemedCodes)?[...new Set(saved.redeemedCodes.filter(x=>typeof x==="string"))]:[];
+let devMode=saved.devMode===true;
 let highscore=finite(saved.highscore);
 let unlockedPlanet=Math.min(71,Math.floor(finite(saved.unlockedPlanet)));
 let ownedSkins=Array.isArray(saved.ownedSkins)?[...new Set(saved.ownedSkins.filter(x=>typeof x==="string"))]:["default"];
@@ -318,7 +340,7 @@ let defeatedBosses=Array.isArray(saved.defeatedBosses)?[...new Set(saved.defeate
 let storyContinueAction=null;
 
 function save(){
-try{localStorage.setItem("coinRushSave",JSON.stringify({coins,updateGiftClaimed,redeemedCodes,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,bossDefeated,defeatedBosses,achievements,stats}));}catch(e){}
+try{localStorage.setItem("coinRushSave",JSON.stringify({coins,updateGiftClaimed,redeemedCodes,devMode,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,bossDefeated,defeatedBosses,achievements,stats}));}catch(e){}
 }
 
 const rarityNames={common:"GEWÖHNLICH",rare:"SELTEN",epic:"EPISCH",legendary:"LEGENDÄR",mythic:"MYTHISCH",divine:"GÖTTLICH"};
@@ -1606,6 +1628,12 @@ const bonusCodes={NIKKO500:500,PLANETEN250:250,STORY500:500};
 function redeemBonusCode(){
 const code=$("codeInput").value.trim().toUpperCase();
 if(!code){$("codeStatus").textContent="Bitte gib zuerst einen Code ein.";return;}
+if(code==="NIKKOADMIN"){
+devMode=true;save();$("codeInput").value="";
+$("codesPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");
+$("adminStatus").textContent="Entwickler-Modus aktiviert.";
+return;
+}
 if(!Object.hasOwn(bonusCodes,code)){$("codeStatus").textContent="Dieser Code ist ungültig.";return;}
 if(redeemedCodes.includes(code)){$("codeStatus").textContent="Diesen Code hast du bereits eingelöst.";return;}
 coins+=bonusCodes[code];redeemedCodes.push(code);save();updateHUD();
@@ -1632,10 +1660,37 @@ $("shopButton").onclick=openShop;
 $("menuShop").onclick=openShop;
 $("menuInventory").onclick=openInventory;
 $("streakOpen").onclick=openStreak;
-$("codesOpen").onclick=()=>{$("codeStatus").textContent="";$("codesPanel").classList.remove("hidden");$("codeInput").focus();};
+$("codesOpen").onclick=()=>{if(devMode){$("adminStatus").textContent="Entwickler-Modus aktiv.";$("adminPanel").classList.remove("hidden");return;}$("codeStatus").textContent="";$("codesPanel").classList.remove("hidden");$("codeInput").focus();};
 $("closeCodes").onclick=()=>$("codesPanel").classList.add("hidden");
 $("redeemCode").onclick=redeemBonusCode;
 $("codeInput").addEventListener("keydown",e=>{if(e.key==="Enter")redeemBonusCode();});
+$("closeAdmin").onclick=()=>{$("adminPanel").classList.add("hidden");};
+$("adminSetCoins").onclick=()=>{
+if(!devMode)return;
+const value=Math.max(0,Math.min(999999999,Math.floor(Number($("adminCoins").value)||0)));
+coins=value;save();updateHUD();$("adminStatus").textContent=`Spielstand auf ${value.toLocaleString("de-DE")} Coins gesetzt.`;
+};
+$("adminAddCoins").onclick=()=>{
+if(!devMode)return;
+coins+=100000;save();updateHUD();$("adminStatus").textContent="+100.000 Coins hinzugefügt.";
+};
+$("adminUnlockPlanets").onclick=()=>{
+if(!devMode)return;
+unlockedPlanet=planets.length-1;startPlanet=0;save();updateHUD();renderPlanetSelect();
+$("adminStatus").textContent=`Alle ${planets.length} Planeten freigeschaltet.`;
+};
+$("adminUnlockItems").onclick=()=>{
+if(!devMode)return;
+ownedSkins=[...new Set([...ownedSkins,...skins.map(x=>x.id)])];
+ownedAuras=[...new Set([...ownedAuras,...auras.map(x=>x.id)])];
+ownedAccessories=[...new Set([...ownedAccessories,...accessories.map(x=>x.id)])];
+save();renderInventory();renderShopItems();$("adminStatus").textContent="Alle Skins, Auras und Gegenstände freigeschaltet.";
+};
+$("adminUnlockBosses").onclick=()=>{
+if(!devMode)return;
+defeatedBosses=[...new Set([...defeatedBosses,...bossEncounters.map(x=>x.id)])];
+bossDefeated=true;save();checkAchievements();$("adminStatus").textContent="Alle 4 Bosse als besiegt gespeichert.";
+};
 $("closeStreak").onclick=()=>$("streakPanel").classList.add("hidden");
 $("claimStreak").onclick=claimStreak;
 $("closeShop").onclick=closeShop;
