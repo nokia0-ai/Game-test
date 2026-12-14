@@ -27,6 +27,8 @@ h2{margin:8px 0;color:#ffe4a0}
 #message{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#10152ddd;padding:10px 16px;border-radius:12px;display:none;z-index:5;max-width:92vw;text-align:center}
 .menuButtons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:15px}
 .smallButton{font-size:13px;padding:10px 13px;background:#36476d;color:white}
+.codeInput{width:100%;margin:8px 0;padding:13px;border:1px solid #7185ad;border-radius:12px;background:#10182e;color:white;font-size:16px;text-align:center;text-transform:uppercase}
+.codeReward{background:#263453;border:1px solid #485b83;border-radius:12px;padding:10px;margin:8px 0}
 .crates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
 .crate{background:linear-gradient(145deg,#29375d,#171f3b);border:1px solid #7185ad;border-radius:15px;padding:12px}
 .crateIcon{font-size:42px}
@@ -135,6 +137,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button id="streakOpen" class="smallButton">🎄 5-TAGE-STREAK</button>
 <button id="planetSelectOpen" class="smallButton">🪐 PLANETEN</button>
 <button id="achOpen" class="smallButton">🏆 ERFOLGE</button>
+<button id="codesOpen" class="smallButton">🎟️ CODES</button>
 </div>
 <p id="startPlanet" class="sub">Start: 🌍 ERDE</p>
 <p class="sub">Version 2.0 · WHITE HOLE</p>
@@ -165,6 +168,21 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div id="achPanel" class="panel hidden">
 <div class="card"><h2>🏆 ERFOLGE</h2><p id="achCount" class="sub"></p><div id="achList"></div><button id="closeAch" class="smallButton" style="width:100%;margin-top:8px">ZURÜCK</button></div>
+</div>
+
+<div id="codesPanel" class="panel hidden">
+<div class="card">
+<h2>🎟️ BONUSCODES</h2>
+<p class="sub">Gib einen Code ein und hol dir deine Extra-Coins. Jeder Code funktioniert einmal pro Spielstand.</p>
+<div class="codeReward"><b>NIKKO500</b> · 500 Coins</div>
+<div class="codeReward"><b>PLANETEN250</b> · 250 Coins</div>
+<div class="codeReward"><b>STORY500</b> · 500 Coins</div>
+<label for="codeInput" class="sub">Code eingeben</label>
+<input id="codeInput" class="codeInput" type="text" maxlength="24" autocomplete="off" placeholder="BONUSCODE">
+<button id="redeemCode" style="width:100%">CODE EINLÖSEN</button>
+<p id="codeStatus" class="sub" aria-live="polite"></p>
+<button id="closeCodes" class="smallButton" style="width:100%;margin-top:8px">ZURÜCK</button>
+</div>
 </div>
 
 <div id="santaDrop">🎅🎁</div>
@@ -268,6 +286,8 @@ try{saved=JSON.parse(localStorage.getItem("coinRushSave")||"{}")||{};}catch(e){}
 const finite=(v,fallback=0)=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:fallback;
 if(!saved||typeof saved!=="object"||Array.isArray(saved))saved={};
 let coins=finite(saved.coins);
+let updateGiftClaimed=saved.updateGiftClaimed===true;
+let redeemedCodes=Array.isArray(saved.redeemedCodes)?[...new Set(saved.redeemedCodes.filter(x=>typeof x==="string"))]:[];
 let highscore=finite(saved.highscore);
 let unlockedPlanet=Math.min(47,Math.floor(finite(saved.unlockedPlanet)));
 let ownedSkins=Array.isArray(saved.ownedSkins)?[...new Set(saved.ownedSkins.filter(x=>typeof x==="string"))]:["default"];
@@ -298,7 +318,7 @@ let defeatedBosses=Array.isArray(saved.defeatedBosses)?[...new Set(saved.defeate
 let storyContinueAction=null;
 
 function save(){
-try{localStorage.setItem("coinRushSave",JSON.stringify({coins,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,bossDefeated,defeatedBosses,achievements,stats}));}catch(e){}
+try{localStorage.setItem("coinRushSave",JSON.stringify({coins,updateGiftClaimed,redeemedCodes,highscore,unlockedPlanet,ownedSkins,ownedAuras,ownedAccessories,skin,aura,accessory,streakDay,lastStreakDate,startPlanet,muted,bossDefeated,defeatedBosses,achievements,stats}));}catch(e){}
 }
 
 const rarityNames={common:"GEWÖHNLICH",rare:"SELTEN",epic:"EPISCH",legendary:"LEGENDÄR",mythic:"MYTHISCH",divine:"GÖTTLICH"};
@@ -1506,7 +1526,25 @@ function closeUpdateIntro(){
 $("updateIntro").classList.remove("show");updateIntroPlaying=false;window.currentUpdateIntroKey=null;
 setTimeout(playNextUpdateIntro,450);
 }
-queueUpdateIntro("2.0","⚪ UPDATE 2.0","6 neue schwere Planeten bis zum Weißen Loch, 12 neue Auras mit Fähigkeiten und der finale Kampf gegen den dunklen Avatar!","⚪🌌👤","WHITE HOLE · FINAL BOSS");
+const bonusCodes={NIKKO500:500,PLANETEN250:250,STORY500:500};
+function redeemBonusCode(){
+const code=$("codeInput").value.trim().toUpperCase();
+if(!code){$("codeStatus").textContent="Bitte gib zuerst einen Code ein.";return;}
+if(!Object.hasOwn(bonusCodes,code)){$("codeStatus").textContent="Dieser Code ist ungültig.";return;}
+if(redeemedCodes.includes(code)){$("codeStatus").textContent="Diesen Code hast du bereits eingelöst.";return;}
+coins+=bonusCodes[code];redeemedCodes.push(code);save();updateHUD();
+$("codeInput").value="";$("codeStatus").textContent=`Code eingelöst! +${bonusCodes[code]} Coins von Nikko Nokia.`;
+}
+if(!updateGiftClaimed){
+coins+=500;updateGiftClaimed=true;save();updateHUD();
+}
+queueUpdateIntro("planets","🪐 UPDATE 1 · NEUE PLANETEN","Nach dem Weißen Loch warten viele neue Planeten darauf, von dir entdeckt zu werden.","🪐🌌","NEUE PLANETEN ZU ENTDECKEN");
+queueUpdateIntro("boss-fix","🛡️ UPDATE 2 · BESSERE BOSSKÄMPFE","Der Dunkle Lord ist jetzt fairer: Seine Angriffe werden angekündigt, du kannst ausweichen und hast mehr als eine Chance.","⚔️🛡️","AUSWEICHEN · MEHR LEBEN");
+queueUpdateIntro("story-bosses","📖 UPDATE 3 · STORY & BOSSE","Erlebe eine neue Geschichte und stelle dich der Void Queen sowie dem Cosmic Warden.","👑🌠","2 NEUE BOSSE · NEUE STORY");
+if(!saved.updateGiftClaimed){
+const first=updateIntroQueue.find(x=>x.version==="planets");
+if(first){first.description+="\n\nNikko Nokia schenkt dir zur Feier der Updates 500 Coins!";first.count="🎁 +500 COINS VON NIKKO NOKIA";}
+}
 
 updateIntroQueueStarted=true;setTimeout(playNextUpdateIntro,350);
 
@@ -1517,6 +1555,10 @@ $("shopButton").onclick=openShop;
 $("menuShop").onclick=openShop;
 $("menuInventory").onclick=openInventory;
 $("streakOpen").onclick=openStreak;
+$("codesOpen").onclick=()=>{$("codeStatus").textContent="";$("codesPanel").classList.remove("hidden");$("codeInput").focus();};
+$("closeCodes").onclick=()=>$("codesPanel").classList.add("hidden");
+$("redeemCode").onclick=redeemBonusCode;
+$("codeInput").addEventListener("keydown",e=>{if(e.key==="Enter")redeemBonusCode();});
 $("closeStreak").onclick=()=>$("streakPanel").classList.add("hidden");
 $("claimStreak").onclick=claimStreak;
 $("closeShop").onclick=closeShop;
