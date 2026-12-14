@@ -289,7 +289,7 @@ let coins=finite(saved.coins);
 let updateGiftClaimed=saved.updateGiftClaimed===true;
 let redeemedCodes=Array.isArray(saved.redeemedCodes)?[...new Set(saved.redeemedCodes.filter(x=>typeof x==="string"))]:[];
 let highscore=finite(saved.highscore);
-let unlockedPlanet=Math.min(47,Math.floor(finite(saved.unlockedPlanet)));
+let unlockedPlanet=Math.min(71,Math.floor(finite(saved.unlockedPlanet)));
 let ownedSkins=Array.isArray(saved.ownedSkins)?[...new Set(saved.ownedSkins.filter(x=>typeof x==="string"))]:["default"];
 let ownedAuras=Array.isArray(saved.ownedAuras)?[...new Set(saved.ownedAuras.filter(x=>typeof x==="string"))]:["none"];
 let ownedAccessories=Array.isArray(saved.ownedAccessories)?[...new Set(saved.ownedAccessories.filter(x=>typeof x==="string"))]:[];
@@ -448,7 +448,31 @@ const planets=[
 {id:"diamondRing",name:"DIAMANTENRING",end:2400,gravity:1.0,jump:-17.5,skyTop:"#101b36",skyBottom:"#81aebd",ground:"#2a4659",grass:"#d5ffff",emoji:"💍",meteors:true},
 {id:"infinityCore",name:"UNENDLICHKEITSKERN",end:2450,gravity:1.65,jump:-22,skyTop:"#090414",skyBottom:"#5b3182",ground:"#24112f",grass:"#d2a3ff",emoji:"♾️",meteors:true},
 {id:"lastStar",name:"LETZTER STERN",end:2500,gravity:1.7,jump:-22.5,skyTop:"#241700",skyBottom:"#c99e46",ground:"#5a471c",grass:"#fff3a2",emoji:"⭐",meteors:true},
-{id:"cosmicThrone",name:"KOSMISCHER THRON",end:2600,gravity:1.75,jump:-23,skyTop:"#09051b",skyBottom:"#7a48a4",ground:"#2e1a48",grass:"#efbbff",emoji:"👑",meteors:true}
+{id:"cosmicThrone",name:"KOSMISCHER THRON",end:2600,gravity:1.75,jump:-23,skyTop:"#09051b",skyBottom:"#7a48a4",ground:"#2e1a48",grass:"#efbbff",emoji:"👑",meteors:true},
+{id:"harmonyMoon",name:"HARMONIUMMOND",end:2650,gravity:.28,jump:-11,skyTop:"#10253a",skyBottom:"#74bfa2",ground:"#315c63",grass:"#baffcf",emoji:"🎵",difficulty:"easy",hazards:"none"},
+{id:"sunsetDunes",name:"ABENDDÜnen",end:2700,gravity:.48,jump:-13,skyTop:"#532a46",skyBottom:"#e7a15d",ground:"#8c5c3b",grass:"#ffd6a0",emoji:"🏜️",difficulty:"easy",hazards:"spikes"},
+{id:"cloudValley",name:"WOLKENTAL",end:2750,gravity:.38,jump:-12,skyTop:"#5e91bd",skyBottom:"#d7efff",ground:"#7695a8",grass:"#efffff",emoji:"☁️",difficulty:"easy",hazards:"none"},
+{id:"crystalLake",name:"KRISTALLSEE",end:2800,gravity:.44,jump:-12.5,skyTop:"#123454",skyBottom:"#75cbce",ground:"#315b72",grass:"#b8fff3",emoji:"💧",difficulty:"easy",hazards:"spikes"},
+{id:"peaceGarden",name:"FRIEDENSWELT",end:2850,gravity:.32,jump:-11.5,skyTop:"#163b25",skyBottom:"#78b86c",ground:"#2f6238",grass:"#baff99",emoji:"🕊️",difficulty:"easy",hazards:"none"},
+{id:"starlightHarbor",name:"STERNENHAFEN",end:2900,gravity:.52,jump:-13.5,skyTop:"#10243e",skyBottom:"#4f89aa",ground:"#314d67",grass:"#8edcff",emoji:"⚓",difficulty:"medium",hazards:"meteors"},
+{id:"rainbowBridge",name:"REGENBOGENBRÜCKE",end:2950,gravity:.68,jump:-14.5,skyTop:"#2c4f75",skyBottom:"#d69bca",ground:"#59648c",grass:"#f7d8ff",emoji:"🌈",difficulty:"medium",hazards:"spikes"},
+{id:"echoCanyon",name:"ECHOSCHLUCHT",end:3000,gravity:.72,jump:-15,skyTop:"#301f38",skyBottom:"#c46f72",ground:"#663a3d",grass:"#e59aa0",emoji:"🔊",difficulty:"medium",hazards:"lasers"},
+{id:"jadeForest",name:"JADEWALD",end:3050,gravity:.58,jump:-14,skyTop:"#102f28",skyBottom:"#61a980",ground:"#1d573a",grass:"#85ffc2",emoji:"🍃",difficulty:"medium",hazards:"spikes"},
+{id:"amberMoon",name:"BERNSTEINMOND",end:3100,gravity:.26,jump:-10.5,skyTop:"#38230a",skyBottom:"#c58c35",ground:"#74531e",grass:"#ffd88a",emoji:"🟡",difficulty:"medium",hazards:"meteors"},
+{id:"ironStation",name:"EISENSTATION",end:3150,gravity:1.15,jump:-18.5,skyTop:"#111722",skyBottom:"#596275",ground:"#343945",grass:"#b4bed1",emoji:"⚙️",difficulty:"hard",hazards:"lasers"},
+{id:"acidSea",name:"SÄUREMEER",end:3200,gravity:.82,jump:-16,skyTop:"#1d3918",skyBottom:"#74a33a",ground:"#3d6421",grass:"#b5ed50",emoji:"☢️",difficulty:"hard",hazards:"spikes"},
+{id:"nightStorm",name:"NACHSTURM",end:3250,gravity:.96,jump:-17,skyTop:"#090c22",skyBottom:"#3d4f87",ground:"#1d2748",grass:"#91afff",emoji:"⛈️",difficulty:"hard",hazards:"meteors"},
+{id:"obsidianMaze",name:"OBSIDIANLABYRINTH",end:3300,gravity:1.35,jump:-19.5,skyTop:"#08070d",skyBottom:"#3b3047",ground:"#1b1722",grass:"#9e87b2",emoji:"🗿",difficulty:"hard",hazards:"lasers"},
+{id:"plasmaRing",name:"PLASMARING",end:3350,gravity:1.42,jump:-20,skyTop:"#21051d",skyBottom:"#9c3b86",ground:"#52164b",grass:"#ff79e3",emoji:"💫",difficulty:"hard",hazards:"spikesLasers"},
+{id:"voidTemple",name:"LEERENTEMPEL",end:3400,gravity:1.48,jump:-21,skyTop:"#09031c",skyBottom:"#573080",ground:"#281246",grass:"#bd82ff",emoji:"🏺",difficulty:"extreme",hazards:"lasers"},
+{id:"infernalOrbit",name:"INFERNALER ORBIT",end:3450,gravity:1.55,jump:-21.5,skyTop:"#330708",skyBottom:"#d1491e",ground:"#6a1d10",grass:"#ff8a42",emoji:"🔥",difficulty:"extreme",hazards:"meteorsLasers"},
+{id:"gravityPrison",name:"SCHWERKRAFTGEFÄNGNIS",end:3500,gravity:1.9,jump:-24,skyTop:"#090013",skyBottom:"#623381",ground:"#2d1838",grass:"#dd9cff",emoji:"⛓️",difficulty:"extreme",hazards:"spikesLasers"},
+{id:"chaosNebula",name:"CHAOSNEBEL",end:3550,gravity:1.6,jump:-22,skyTop:"#1b071f",skyBottom:"#b43a73",ground:"#4b1b3f",grass:"#ff75b9",emoji:"🌀",difficulty:"extreme",hazards:"meteorsSpikes"},
+{id:"brokenTime",name:"ZERBROCHENE ZEIT",end:3600,gravity:.2,jump:-9,skyTop:"#100b27",skyBottom:"#9a84bd",ground:"#4a3d66",grass:"#dcd0ff",emoji:"⌛",difficulty:"extreme",hazards:"lasers"},
+{id:"auroraSanctuary",name:"AURORA-SANKTUM",end:3625,gravity:.36,jump:-11.5,skyTop:"#102a34",skyBottom:"#88cdb9",ground:"#315847",grass:"#d3ffe9",emoji:"🕯️",difficulty:"easy",hazards:"none"},
+{id:"fallenOrbit",name:"GESTÜRZTER ORBIT",end:3650,gravity:1.22,jump:-19,skyTop:"#1a0b1b",skyBottom:"#8b4e67",ground:"#4a2634",grass:"#e89cb2",emoji:"🛰️",difficulty:"hard",hazards:"meteorsLasers"},
+{id:"wardenCitadel",name:"WÄCHTER-ZITADELLE",end:3700,gravity:1.75,jump:-23,skyTop:"#090713",skyBottom:"#5b3971",ground:"#26162f",grass:"#e8bbff",emoji:"♜",difficulty:"extreme",hazards:"all"},
+{id:"newGenesis",name:"NEUE GENESIS",end:3800,gravity:.85,jump:-16,skyTop:"#071a24",skyBottom:"#6baea2",ground:"#244e48",grass:"#a9ffd8",emoji:"🌅",difficulty:"final",hazards:"warden"}
 ];
 
 const bossPlanetIndex=planets.findIndex(p=>p.id==="whitehole");
@@ -459,9 +483,12 @@ outroTitle:"DAS ERSTE SIEGEL",outro:"Der Dunkle Lord fällt in die Grube. Zurüc
 {id:"voidQueen",name:"LEERENKÖNIGIN",planetIndex:bossPlanetIndex+12,style:"queen",attacks:4,hitsAllowed:3,warning:1.25,lungeSpeed:820,
 introTitle:"DIE KÖNIGIN DER LEERE",intro:"In den Alten Ruinen wartet die Leerenkönigin. Das Fragment des Lords beginnt zu leuchten.\n\n„Du hast mein Siegel gebrochen“, flüstert sie. „Doch der Kosmische Wächter hält den Thron. Er wird jedes Licht verschlingen.“\n\nWeiche vier Angriffen aus. Danach kannst du sie in die Grube locken.",
 outroTitle:"DER WEG ZUM THRON",outro:"Die Leerenkönigin löst sich in Sternenstaub auf. Ihr Fragment verbindet sich mit dem ersten.\n\nZusammen zeigen sie, dass der Kosmische Wächter die Galaxie nicht zerstören will: Er hält sie in einer Zeitschleife gefangen, um das Ende aller Sterne aufzuhalten.\n\nAm Kosmischen Thron musst du entscheiden, ob die Galaxie wieder frei sein darf."},
-{id:"cosmicWarden",name:"KOSMISCHER WÄCHTER",planetIndex:planets.length-1,style:"warden",attacks:5,hitsAllowed:3,warning:1.1,lungeSpeed:900,
+{id:"cosmicWarden",name:"KOSMISCHER WÄCHTER",planetIndex:planets.findIndex(p=>p.id==="cosmicThrone"),style:"warden",attacks:5,hitsAllowed:3,warning:1.1,lungeSpeed:900,
 introTitle:"DAS ENDE DER ZEITSCHLEIFE",intro:"Der Kosmische Wächter erhebt sich über dem Thron. Hinter ihm wirbeln die Erinnerungen aller besuchten Welten.\n\n„Wenn ich falle, endet die Schleife“, sagt er. „Aber auch der Schutz der Galaxie.“\n\nDu bist so weit gekommen, weil alle drei Fragmente dich hierhergeführt haben. Weiche seinen fünf Anstürmen aus und beende den Kreislauf.",
-outroTitle:"EINE NEUE GALAXIE",outro:"Der Wächter sinkt in die Grube. Die Zeitschleife zerbricht, und die Sterne beginnen sich wieder zu bewegen.\n\nDie Leerenkönigin und der Dunkle Lord erscheinen als Lichtbilder. Sie waren Gefangene des Wächters – und nun sind alle Welten frei.\n\nDeine Reise ist geschafft. Die Galaxie gehört wieder ihren Bewohnern."}
+outroTitle:"DER ERSTE FRIEDEN",outro:"Der Wächter sinkt in die Grube. Die Zeitschleife zerbricht, und die Sterne beginnen sich wieder zu bewegen.\n\nDie Leerenkönigin und der Dunkle Lord erscheinen als Lichtbilder. Sie waren Gefangene des Wächters – nun sind viele Welten frei.\n\nDoch hinter dem Thron liegt noch eine neue Spur. Die Reise geht weiter."},
+{id:"returnedWarden",name:"WÄCHTER DER RÜCKKEHR",planetIndex:planets.length-1,style:"returnedWarden",attacks:7,hitsAllowed:3,warning:.82,lungeSpeed:1050,
+introTitle:"DER WÄCHTER KEHRT ZURÜCK",intro:"Auf der Welt Neue Genesis zerreißt ein goldener Riss den Himmel. Der Kosmische Wächter kehrt als stärkerer Wächter der Rückkehr zurück.\n\n„Die Schleife wollte euch Freiheit geben“, sagt er. „Doch etwas hinter dem Ursprung nutzt sie gegen euch.“\n\nDiese finale Prüfung hat sieben schnelle Anstürme. Springe rechtzeitig und locke den Wächter in die letzte Grube.",
+outroTitle:"DIE WAHRHAFT NEUE GALAXIE",outro:"Der Wächter der Rückkehr fällt in die Grube. Aus seinem zerbrochenen Schild steigt ein friedliches Licht auf.\n\nEr erklärt, dass er die Schleife nicht für sich selbst hielt – er wollte die Galaxie vor einem noch älteren Feind schützen. Gemeinsam mit Lord und Königin öffnet er den Weg in ein neues Zeitalter.\n\nDie Reise ist beendet. Die Galaxie gehört wieder ihren Bewohnern – doch 24 neue Welten bleiben für dich entdeckt."}
 ];
 function bossAtPlanet(index){return bossEncounters.find(b=>b.planetIndex===index)||null;}
 function isBossDefeated(id){return defeatedBosses.includes(id);}
@@ -488,6 +515,7 @@ const achList=[
 {id:"boss",icon:"👤",name:"Bezwinger des letzten Menschen",desc:"Besiege den letzten Menschen",reward:5000,check:()=>bossDefeated},
 {id:"voidQueen",icon:"👑",name:"Königin der Leere",desc:"Besiege die Leerenkönigin",reward:7500,check:()=>isBossDefeated("voidQueen")},
 {id:"cosmicWarden",icon:"✨",name:"Ende der Zeitschleife",desc:"Besiege den Kosmischen Wächter",reward:10000,check:()=>isBossDefeated("cosmicWarden")},
+{id:"returnedWarden",icon:"♜",name:"Wächter der Rückkehr",desc:"Besiege den Wächter der Rückkehr",reward:15000,check:()=>isBossDefeated("returnedWarden")},
 {id:"journey",icon:"🚀",name:"Galaxie-Bezwinger",desc:"Schaffe die ganze Reise",reward:2500,check:()=>stats.journeys>=1},
 {id:"combo10",icon:"🔥",name:"Feuer frei",desc:"Erreiche eine 10er-Combo",reward:200,check:()=>stats.maxCombo>=10},
 {id:"boxes10",icon:"📦",name:"Kistenknacker",desc:"Öffne 10 Bonus-Kisten im Lauf",reward:200,check:()=>stats.boxes>=10},
@@ -509,6 +537,7 @@ const g=$("planetGrid");g.innerHTML="";
 planets.forEach((p,i)=>{
 if(i===bossPlanetIndex)appendPlanetSection(g,"⚔️ VOR DEM BOSS");
 if(i===bossPlanetIndex+1)appendPlanetSection(g,"🌠 NEUE PLANETEN · NACH DEM BOSS");
+if(i===planets.findIndex(p=>p.id==="cosmicThrone")+1)appendPlanetSection(g,"🌌 EPILOG · DIE RÜCKKEHR DES WÄCHTERS");
 const b=document.createElement("button");b.innerHTML=`<span>${i<=unlockedPlanet?p.emoji:"🔒"}</span>${String(i+1).padStart(2,"0")} · ${p.name}`;
 b.setAttribute("aria-label",`${i<=unlockedPlanet?"Freigeschaltet":"Gesperrt"}: Planet ${i+1}, ${p.name}`);
 b.disabled=i>unlockedPlanet;if(i===startPlanet)b.style.background="#7a4d19";
@@ -570,15 +599,28 @@ platforms.push({x:0,w:1500});
 let x=1500;
 while(x<len){let gap=Math.random()<.25?110+Math.random()*90:0;let width=300+Math.random()*500;x+=gap;platforms.push({x,w:width});x+=width;}
 const onSolid=(a,b)=>platforms.some(p=>a>=p.x+10&&b<=p.x+p.w-10);
-for(let x=350;x<len;x+=180+Math.random()*170){
+const planet=currentPlanet();
+const difficulty=planet.difficulty||"normal";
+const density=difficulty==="easy"?.72:difficulty==="medium"?1:difficulty==="hard"?1.18:difficulty==="extreme"||difficulty==="final"?1.38:1;
+const spacing=(180+Math.random()*170)/density;
+for(let x=350;x<len;x+=spacing){
 const r=Math.random();
-if(r<.55){objects.push({type:"coin",x,y:ground-90-Math.random()*100,used:false});continue;}
+const coinChance=difficulty==="easy"?.75:difficulty==="extreme"||difficulty==="final"?.42:.55;
+if(r<coinChance){objects.push({type:"coin",x,y:ground-90-Math.random()*100,used:false});continue;}
 if(!onSolid(x,x+45))continue;
-if(r<.8)objects.push({type:"obstacle",x,y:ground-38,w:35,h:38,used:false});
+const hazards=planet.hazards||"";
+if(hazards.includes("spikes")&&r<.88){
+objects.push({type:"spike",x,y:ground-30,w:38,h:30,used:false});
+}else if(hazards.includes("lasers")&&r<.9){
+objects.push({type:"laser",x,y:ground-92,w:14,h:92,used:false});
+}else if(r<.8)objects.push({type:"obstacle",x,y:ground-38,w:35,h:38,used:false});
 else if(r<.93)objects.push({type:"box",x,y:ground-48,w:42,h:48,used:false});
 else objects.push({type:"power",kind:["magnet","shield","double"][Math.floor(Math.random()*3)],x,y:ground-110,used:false});
 }
-if(currentPlanet().meteors){for(let x=900;x<len;x+=700+Math.random()*900)objects.push({type:"meteor",x,y:-40-Math.random()*200,vy:2+Math.random()*2,w:30,h:30,used:false});}
+if(planet.meteors||(planet.hazards||"").match(/meteors|all/)){
+const meteorSpacing=difficulty==="easy"?1100:difficulty==="hard"?650:difficulty==="extreme"||difficulty==="final"?420:700;
+for(let x=900;x<len;x+=meteorSpacing+Math.random()*meteorSpacing*.8)objects.push({type:"meteor",x,y:-40-Math.random()*200,vy:2+(difficulty==="hard"?1:0)+(difficulty==="extreme"||difficulty==="final"?2:0)+Math.random()*2,w:30,h:30,used:false});
+}
 }
 
 function startGame(){
@@ -609,7 +651,7 @@ if(planetIndex<planets.length-1){beginNextPlanet();return;}
 state="over";if(startPlanet===0)stats.journeys++;highscore=Math.max(highscore,Math.floor(worldX/10));save();checkAchievements();sfx(523,.4,"triangle",.07,500);
 $("hud").classList.add("hidden");$("controls").classList.add("hidden");$("combo").style.display="none";$("powerHud").innerHTML="";
 $("gameoverTitle").textContent="GALAXIE GERETTET!";
-$("finalScore").textContent="Alle "+planets.length+" Planeten und drei Bosse geschafft!";
+$("finalScore").textContent="Alle "+planets.length+" Planeten und vier Bosse geschafft!";
 $("finalCoins").textContent=Math.floor(runCoins)+" Coins gesammelt";$("gameover").classList.remove("hidden");
 }
 function startBossFight(bossId){
@@ -683,7 +725,7 @@ if(lord.y>=ground-lord.h){
 lord.y=ground-lord.h;
 lord.phase="talk";
 lord.timer=0;
-showMessage("DUNKLER LORD: Du bist weit gekommen. Doch hier endet deine Reise!");
+showMessage(lord.id==="darkLord"?"DUNKLER LORD: Du bist weit gekommen. Doch hier endet deine Reise!":lord.name+": Deine Reise hat dich zu mir geführt.");
 }
 }
 
@@ -691,7 +733,7 @@ else if(lord.phase==="talk"){
 if(lord.timer>3){
 lord.phase="approach";
 lord.timer=0;
-showMessage("DUNKLER LORD: Versuch mir zu entkommen!");
+showMessage(lord.id==="darkLord"?"DUNKLER LORD: Versuch mir zu entkommen!":lord.name+": Bereite dich auf meine Angriffe vor!");
 }
 }
 
@@ -771,8 +813,8 @@ const boss=bossEncounters.find(item=>item.id===lord.id);
 if(!boss)return;
 if(!defeatedBosses.includes(boss.id))defeatedBosses.push(boss.id);
 if(boss.id==="darkLord")bossDefeated=true;
-coins+=boss.id==="darkLord"?5000:boss.id==="voidQueen"?7500:10000;
-runCoins+=boss.id==="darkLord"?5000:boss.id==="voidQueen"?7500:10000;
+coins+=boss.id==="darkLord"?5000:boss.id==="voidQueen"?7500:boss.id==="cosmicWarden"?10000:15000;
+runCoins+=boss.id==="darkLord"?5000:boss.id==="voidQueen"?7500:boss.id==="cosmicWarden"?10000:15000;
 unlockedPlanet=Math.max(unlockedPlanet,boss.planetIndex+1);
 save();
 checkAchievements();
@@ -791,7 +833,7 @@ function drawDarkLord(){
 if(!darkLord)return;
 
 const lord=darkLord;
-const glow=lord.style==="queen"?"#ff63de":lord.style==="warden"?"#ffe37a":"#9c55ff";
+const glow=lord.style==="queen"?"#ff63de":lord.style==="warden"||lord.style==="returnedWarden"?"#ffe37a":"#9c55ff";
 
 ctx.save();
 
@@ -804,7 +846,7 @@ ctx.beginPath();ctx.ellipse(lord.x+lord.w/2,lord.y+lord.h*.28,34,37,0,0,Math.PI*
 ctx.beginPath();ctx.moveTo(lord.x+lord.w/2,lord.y+lord.h*.45);ctx.lineTo(lord.x+lord.w+12,lord.y+lord.h);ctx.lineTo(lord.x-12,lord.y+lord.h);ctx.closePath();ctx.fill();
 ctx.strokeStyle=glow;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lord.x+13,lord.y+12);ctx.lineTo(lord.x+4,lord.y-1);ctx.lineTo(lord.x+27,lord.y+9);ctx.lineTo(lord.x+38,lord.y-7);ctx.lineTo(lord.x+49,lord.y+9);ctx.lineTo(lord.x+70,lord.y-1);ctx.lineTo(lord.x+61,lord.y+12);ctx.stroke();
 }else{
-ctx.fillStyle=lord.style==="warden"?"#171308":"#090713";
+ctx.fillStyle=lord.style==="warden"||lord.style==="returnedWarden"?"#171308":"#090713";
 ctx.beginPath();
 ctx.roundRect(lord.x,lord.y,lord.w,lord.h,18);
 ctx.fill();
@@ -961,6 +1003,14 @@ if(o.type==="obstacle"&&sx<player.x+player.w&&sx+o.w>player.x&&player.y+player.h
 if(santaInvuln>0){o.used=true;continue;}
 if(skin==="toxic"&&!toxicShieldUsed){toxicShieldUsed=true;o.used=true;showMessage("TOXIC-SCHUTZ!");burst(player.x,player.y,"#a6ff4d");continue;}
 if(absorbHit()){o.used=true;continue;}if(trySantaRevive()){o.used=true;continue;}gameOver();return;
+}
+if((o.type==="spike"||o.type==="laser")&&sx<player.x+player.w&&sx+o.w>player.x&&player.y+player.h>o.y+8&&player.y<o.y+o.h){
+const laserActive=o.type==="laser"?Math.sin(Date.now()/170+o.x/180)>.15:true;
+if(o.type==="spike"||laserActive){
+if(santaInvuln>0){o.used=true;continue;}
+if(skin==="toxic"&&!toxicShieldUsed){toxicShieldUsed=true;o.used=true;showMessage("TOXIC-SCHUTZ!");burst(player.x,player.y,"#a6ff4d");continue;}
+if(absorbHit()){o.used=true;continue;}if(trySantaRevive()){o.used=true;continue;}gameOver();return;
+}
 }
 if(o.type==="box"&&Math.abs(sx-player.x)<75)nearObject=o;
 if(o.type==="power"&&Math.abs(sx-player.x)<32&&Math.abs(o.y-player.y-25)<60){o.used=true;power[o.kind]=o.kind==="shield"?30:8;stats.powerups++;save();sfx(600,.25,"triangle",.06,600);
@@ -1285,6 +1335,16 @@ const x=o.x-worldX+(player?.x||0);
 if(x<-100||x>W+100)continue;
 if(o.type==="coin")drawCoin(x,o.y);
 if(o.type==="obstacle")drawObstacle(x,o.y,o.w,o.h);
+if(o.type==="spike"){
+ctx.save();ctx.fillStyle="#d6b4ff";ctx.strokeStyle="#7e57c2";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(x,o.y+o.h);ctx.lineTo(x+o.w*.18,o.y);ctx.lineTo(x+o.w*.38,o.y+o.h);ctx.lineTo(x+o.w*.58,o.y+4);ctx.lineTo(x+o.w*.78,o.y+o.h);ctx.lineTo(x+o.w,o.y+7);ctx.lineTo(x+o.w,o.y+o.h);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+if(o.type==="laser"){
+const active=Math.sin(Date.now()/170+o.x/180)>.15;
+ctx.save();ctx.globalAlpha=active?1:.22;ctx.shadowColor="#ff4fd8";ctx.shadowBlur=active?18:4;
+ctx.fillStyle=active?"#ff77e6":"#7a3d74";ctx.fillRect(x,o.y,o.w,o.h);
+ctx.fillStyle="#fff2ff";ctx.fillRect(x+o.w*.38,o.y,Math.max(2,o.w*.24),o.h);ctx.restore();
+}
 if(o.type==="box")drawBox(x,o.y,o.w,o.h);
 if(o.type==="power"){const b=Math.sin(Date.now()/250+x)*5;drawGlow(x,o.y+b,30,"#7fd8ff",.5);ctx.font="26px Arial";ctx.textAlign="center";ctx.fillText({magnet:"🧲",shield:"🛡️",double:"💰"}[o.kind],x,o.y+b+9);ctx.textAlign="left";}
 if(o.type==="meteor"){drawGlow(x+15,o.y+15,34,"#ff7b32",.6);ctx.font="30px Arial";ctx.textAlign="center";ctx.fillText("☄️",x+15,o.y+26);ctx.textAlign="left";if(o.y<0){ctx.fillStyle="#ff5757";ctx.font="bold 18px Arial";ctx.fillText("⚠",x+8,24);}}
