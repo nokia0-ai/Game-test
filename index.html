@@ -376,8 +376,24 @@ const auras=[
 {id:"eclipse",name:"Eclipse",icon:"🌘",rarity:"mythic",ability:"Finsternis-Sprint: Alle 20 Sekunden 4 Sekunden schneller laufen."},
 {id:"nebula",name:"Nebula",icon:"☁️",rarity:"epic",ability:"Nebel-Magnet: Zieht Coins aus mittlerer Entfernung an."},
 {id:"overdrive",name:"Overdrive",icon:"🚀",rarity:"divine",ability:"Dauerantrieb: Du läufst dauerhaft 12 % schneller."},
-{id:"whitehole",name:"White Hole",icon:"⚪",rarity:"divine",ability:"Weiße Wiederkehr: Einmal pro Planet Rettung und dreifache Coins."}
+{id:"whitehole",name:"White Hole",icon:"⚪",rarity:"divine",ability:"Weiße Wiederkehr: Einmal pro Planet Rettung und dreifache Coins."},
+{id:"deepsea",name:"Tiefsee-Seele",icon:"🌊",rarity:"rare",ability:"Tiefseeschatz: Jeder Coin zählt 25 % mehr."},
+{id:"starforge",name:"Sternenschmiede",icon:"🔆",rarity:"epic",ability:"Sternenschub: Alle 15 Sekunden läufst du 3 Sekunden schneller."},
+{id:"moonveil",name:"Mondschleier",icon:"🌙",rarity:"legendary",ability:"Mondschutz: Rettet dich einmal pro Planet vor einem Treffer oder Sturz."},
+{id:"blackstar",name:"Schwarzer Stern",icon:"🌑",rarity:"mythic",ability:"Sog des Alls: Zieht Coins aus großer Entfernung an."},
+{id:"phasewing",name:"Phasenflügel",icon:"🪽",rarity:"epic",ability:"Phasensprung: Ein zusätzlicher Sprung in der Luft."},
+{id:"sunburst",name:"Sonnenexplosion",icon:"🌞",rarity:"legendary",ability:"Sonnenbonus: Alle 18 Sekunden 6 Sekunden lang 50 % mehr Coins."},
+{id:"meteorheart",name:"Meteorherz",icon:"☄️",rarity:"mythic",ability:"Meteorschlag: Zerstört regelmäßig ein Hindernis vor dir."},
+{id:"timekeeper",name:"Zeitwächter",icon:"⌛",rarity:"divine",ability:"Zeitverdopplung: Alle 18 Sekunden 5 Sekunden doppelte Coins."},
+{id:"tidecaller",name:"Gezeitenrufer",icon:"🌀",rarity:"epic",ability:"Gezeiten-Magnet: Zieht Coins regelmäßig für kurze Zeit an."},
+{id:"prismaticore",name:"Prismenkern",icon:"💠",rarity:"mythic",ability:"Prismenwert: Jeder Coin zählt 75 % mehr."},
+{id:"cometstorm",name:"Kometensturm",icon:"🌠",rarity:"legendary",ability:"Kometenschub: Alle 20 Sekunden läufst du 4 Sekunden schneller."},
+{id:"everguard",name:"Ewigwächter",icon:"🛡️",rarity:"divine",ability:"Ewiger Schutz: Rettet dich einmal pro Planet vor einem Treffer oder Sturz."}
 ];
+const auraShieldIds=["phoenix","frost","guardian","aurora","quantum","whitehole","moonveil","everguard"];
+const auraAirJumpIds=["chronos","storm","electric","prism","phasewing"];
+const auraMagnetIds=["void","magnet","galaxy","gravity","nebula","blackstar"];
+const auraCoinMultipliers={pink:1.25,rainbow:1.5,stardust:1.75,void:2,magnet:2,cometAura:3,whitehole:3,coinAura:8,deepsea:1.25,prismaticore:1.75};
 
 const accessories=[
 {id:"santaHat",name:"Weihnachtsmütze",icon:"🎅",rarity:"legendary",description:"Verdoppelt alle eingesammelten Coins."},
@@ -827,7 +843,7 @@ ctx.restore();
 function jump(){
 if(state!=="playing"||!player)return;
 if(player.onGround){player.vy=currentPlanet().jump;player.onGround=false;chronosAirJumpUsed=false;sfx(420,.12,"square",.04,300);return;}
-if((aura==="chronos"||aura==="storm"||aura==="electric"||aura==="prism")&&!chronosAirJumpUsed&&!auraAirJumpUsed){player.vy=currentPlanet().jump*.88;player.onGround=false;chronosAirJumpUsed=true;auraAirJumpUsed=true;burst(player.x+18,player.y+25,auraColor());showMessage("AURA-EXTRA-SPRUNG!");}
+if(auraAirJumpIds.includes(aura)&&!chronosAirJumpUsed&&!auraAirJumpUsed){player.vy=currentPlanet().jump*.88;player.onGround=false;chronosAirJumpUsed=true;auraAirJumpUsed=true;burst(player.x+18,player.y+25,auraColor());showMessage("AURA-EXTRA-SPRUNG!");}
 }
 
 function interact(){
@@ -854,7 +870,7 @@ if((aura==="phoenix"||aura==="frost")&&!phoenixShieldUsed){
 phoenixShieldUsed=true;safeRespawn();player.vy=-9;player.onGround=false;
 burst(player.x+18,player.y+25,auraColor());showMessage(aura==="frost"?"EIS-SCHILD!":"PHÖNIX-SCHILD!");return true;
 }
-if(["guardian","aurora","quantum","whitehole"].includes(aura)&&!auraShieldUsed){auraShieldUsed=true;safeRespawn();player.vy=-9;player.onGround=false;burst(player.x+18,player.y+25,auraColor());showMessage("AURA-SCHUTZ!");return true;}
+if(auraShieldIds.includes(aura)&&!auraShieldUsed){auraShieldUsed=true;safeRespawn();player.vy=-9;player.onGround=false;burst(player.x+18,player.y+25,auraColor());showMessage("AURA-SCHUTZ!");return true;}
 return false;
 }
 
@@ -871,7 +887,7 @@ for(let i=0;i<18;i++)particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random
 }
 
 function auraColor(){
-const colors={blue:"#45caff",pink:"#ff65d8",fire:"#ff7b32",electric:"#a8eaff",galaxy:"#a26bff",gold:"#ffe45e",rainbow:`hsl(${Date.now()/8%360},100%,60%)`,phoenix:"#ff6a2a",void:"#985bff",chronos:"#fff0a8",frost:"#a9f4ff",magnet:"#ff6b8a",cometAura:"#ff9b45",storm:"#b6d8ff",aurora:"#55ffb4",stardust:"#fff0a8",christmas:"#e94343",coinAura:"#ffcf35",solar:"#ffdd55",gravity:"#8c78ff",nova:"#ff8bdf",prism:"#76f5ff",echo:"#a8b8ff",guardian:"#fff0a8",quantum:"#8dfff0",dragon:"#ff6a3d",eclipse:"#55406f",nebula:"#a78bfa",overdrive:"#ffb45c",whitehole:"#ffffff"};
+const colors={blue:"#45caff",pink:"#ff65d8",fire:"#ff7b32",electric:"#a8eaff",galaxy:"#a26bff",gold:"#ffe45e",rainbow:`hsl(${Date.now()/8%360},100%,60%)`,phoenix:"#ff6a2a",void:"#985bff",chronos:"#fff0a8",frost:"#a9f4ff",magnet:"#ff6b8a",cometAura:"#ff9b45",storm:"#b6d8ff",aurora:"#55ffb4",stardust:"#fff0a8",christmas:"#e94343",coinAura:"#ffcf35",solar:"#ffdd55",gravity:"#8c78ff",nova:"#ff8bdf",prism:"#76f5ff",echo:"#a8b8ff",guardian:"#fff0a8",quantum:"#8dfff0",dragon:"#ff6a3d",eclipse:"#55406f",nebula:"#a78bfa",overdrive:"#ffb45c",whitehole:"#ffffff",deepsea:"#48dbe8",starforge:"#ffe16b",moonveil:"#a8a6ff",blackstar:"#7460b8",phasewing:"#c7a6ff",sunburst:"#ffb83d",meteorheart:"#ff725e",timekeeper:"#8fd9ff",tidecaller:"#63a9ff",prismaticore:"#76f5ff",cometstorm:"#ff9b62",everguard:"#a7ffd8"};
 return colors[aura]||"#45caff";
 }
 
@@ -898,7 +914,7 @@ particles=particles.filter(p=>p.life>0);
 return;
 }
 auraCooldown=Math.max(0,auraCooldown-dt);auraBuffTimer=Math.max(0,auraBuffTimer-dt);
-const timedAuras={blue:[16,3,"speed"],cometAura:[18,2,"speed"],gold:[20,6,"double"],solar:[18,6,"bonus"],nova:[16,3,"speed"],echo:[15,5,"double"],eclipse:[20,4,"speed"],gravity:[17,7,"magnet"],fire:[14,1,"burn"],dragon:[16,1,"burn"]};
+const timedAuras={blue:[16,3,"speed"],cometAura:[18,2,"speed"],gold:[20,6,"double"],solar:[18,6,"bonus"],nova:[16,3,"speed"],echo:[15,5,"double"],eclipse:[20,4,"speed"],gravity:[17,7,"magnet"],fire:[14,1,"burn"],dragon:[16,1,"burn"],starforge:[15,3,"speed"],sunburst:[18,6,"bonus"],meteorheart:[14,1,"burn"],timekeeper:[18,5,"double"],tidecaller:[16,5,"magnet"],cometstorm:[20,4,"speed"]};
 const cfg=timedAuras[aura];
 if(cfg&&auraCooldown<=0){auraCooldown=cfg[0];auraBuffTimer=cfg[1];auraBuffType=cfg[2];if(cfg[2]==="burn"){const target=objects.find(o=>!o.used&&o.type==="obstacle"&&o.x>worldX+100&&o.x<worldX+520);if(target){target.used=true;burst(player.x+120,player.y+25,auraColor());}auraBuffTimer=0;}else showMessage(auras.find(x=>x.id===aura)?.name+" AKTIV!");}
 speed=Math.min(5+worldX/12000,10);
@@ -922,18 +938,18 @@ if(sx<player.x+player.w&&sx+p.w>player.x){
 if(player.vy>=0&&oldBottom<=ground+2&&player.y+player.h>=ground){player.y=ground-player.h;player.vy=0;standing=true;}
 }
 }
-player.onGround=standing;if(player.onGround)chronosAirJumpUsed=false;
+player.onGround=standing;if(player.onGround){chronosAirJumpUsed=false;auraAirJumpUsed=false;}
 if(player.y>H+100){if(absorbHit())return;if(trySantaRevive())return;gameOver();return;}
 nearObject=null;
 for(const o of objects){
 if(o.used)continue;
 const sx=o.x-worldX+player.x;
 if(o.type==="coin"){
-const hasMagnet=["void","magnet","galaxy","gravity","nebula"].includes(aura)||power.magnet>0||(auraBuffTimer>0&&auraBuffType==="magnet");
-const magnetRange=hasMagnet?220:28;
+const hasMagnet=auraMagnetIds.includes(aura)||power.magnet>0||(auraBuffTimer>0&&auraBuffType==="magnet");
+const magnetRange=hasMagnet?(aura==="blackstar"?320:220):28;
 if(hasMagnet&&sx>player.x&&Math.abs(sx-player.x)<magnetRange&&Math.abs(o.y-player.y-25)<115){o.x-=Math.min(18,Math.max(0,Math.abs(sx-player.x)-25)*.18);}
 if(Math.abs(sx-player.x)<(hasMagnet?34:28)&&Math.abs(o.y-player.y-25)<65){
-o.used=true;let multiplier=aura==="coinAura"?8:aura==="cometAura"?3:aura==="whitehole"?3:((aura==="void"||aura==="magnet")?2:["pink","rainbow","stardust"].includes(aura)?1.5:1);
+o.used=true;let multiplier=auraCoinMultipliers[aura]||1;
 if(auraBuffTimer>0&&(auraBuffType==="double"||auraBuffType==="bonus"))multiplier*=auraBuffType==="double"?2:1.5;
 if(power.double>0)multiplier*=2;combo++;comboTimer=1.6;stats.maxCombo=Math.max(stats.maxCombo,combo);multiplier=Math.round(multiplier*comboBonus()*10)/10;
 if(accessory==="santaHat")multiplier*=2;if(accessory==="comet")multiplier*=1.1;
@@ -1197,7 +1213,7 @@ ctx.restore();
 }
 
 /* Cyber / Schutzschild */
-if(santaInvuln>0||power.shield>0||(aura==="phoenix"||aura==="frost"||["guardian","aurora","quantum","whitehole"].includes(aura))&&!auraShieldUsed){
+if(santaInvuln>0||power.shield>0||auraShieldIds.includes(aura)&&!auraShieldUsed){
 ctx.save();ctx.globalAlpha=.25+Math.sin(t*12)*.1;
 ctx.strokeStyle=santaInvuln>0?"#ffe7a3":power.shield>0?"#7fd8ff":auraColor();ctx.lineWidth=4;
 ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,32,44,0,0,Math.PI*2);ctx.stroke();ctx.restore();
